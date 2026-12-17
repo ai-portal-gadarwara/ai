@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Faculty Telemetry & Analytics — BBPS Gadarwara</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@600;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <style>
+    :root { --navy: #102A56; --royal: #2563EB; --bg: #F5F8FC; --border: #E2E8F0; --text: #0F172A; --muted: #64748B; }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'Inter', system-ui, sans-serif; background: var(--bg); color: var(--text); }
+    .topbar { background: var(--navy); color: #fff; padding: 16px 24px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; }
+    .topbar h1 { font-family: 'Poppins', sans-serif; font-size: 1.15rem; }
+    .container { max-width: 1180px; margin: 24px auto; padding: 0 20px; }
+    .btn { border: none; border-radius: 8px; padding: 9px 14px; font-weight: 600; font-size: 0.84rem; cursor: pointer; }
+    .btn-primary { background: var(--royal); color: #fff; }
+    .btn-light { background: #fff; color: var(--navy); border: 1px solid var(--border); }
+    .btn-danger { background: #FEE2E2; color: #B91C1C; }
+
+    .gate-card { max-width: 400px; margin: 80px auto; background: #fff; padding: 28px; border-radius: 16px; border: 1px solid var(--border); box-shadow: 0 12px 30px rgba(16,42,86,0.08); text-align: center; }
+    .gate-card input { width: 100%; padding: 11px; border-radius: 8px; border: 1.5px solid var(--border); margin: 14px 0; font-size: 0.95rem; }
+
+    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 14px; margin-bottom: 20px; }
+    .kpi { background: #fff; border: 1px solid var(--border); border-top: 3px solid var(--royal); border-radius: 12px; padding: 16px; }
+    .kpi small { color: var(--muted); font-weight: 600; text-transform: uppercase; font-size: 0.74rem; }
+    .kpi strong { display: block; font-size: 1.7rem; color: var(--navy); margin: 4px 0; font-family: 'Poppins', sans-serif; }
+
+    .charts-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 16px; margin-bottom: 20px; }
+    .panel { background: #fff; border: 1px solid var(--border); border-radius: 14px; padding: 18px; margin-bottom: 18px; overflow-x: auto; }
+    .panel h3 { font-family: 'Poppins', sans-serif; font-size: 0.98rem; color: var(--navy); margin-bottom: 12px; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
+    th, td { text-align: left; padding: 9px 10px; border-bottom: 1px solid var(--border); }
+    th { background: #F8FAFC; color: var(--navy); }
+    .tag { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 0.74rem; font-weight: 600; }
+    .tag-fast { background: #DCFCE7; color: #166534; }
+    .tag-llm { background: #DBEAFE; color: #1D4ED8; }
+    .tag-err { background: #FEE2E2; color: #991B1B; }
+    .sec-note { background: #FEF3C7; color: #92400E; padding: 10px 14px; border-radius: 10px; font-size: 0.8rem; margin-bottom: 18px; }
+  </style>
+</head>
+<body>
+  <div class="topbar">
+    <h1>📊 BBPS Gadarwara — Faculty Telemetry &amp; Analytics</h1>
+    <div style="display:flex; gap:8px;">
+      <a href="index.html" class="btn btn-light" style="text-decoration:none;">← Public Website</a>
+    </div>
+  </div>
+
+  <!-- ACCESS GATE -->
+  <div id="gate" class="gate-card">
+    <h2 style="color:var(--navy); margin-bottom:6px;">🔒 Faculty Portal Login</h2>
+    <p style="font-size:0.85rem; color:var(--muted);">Enter your faculty access PIN to view query analytics and feedback.</p>
+    <input type="password" id="pinInput" placeholder="Enter PIN" onkeypress="if(event.key==='Enter') unlock()">
+    <button class="btn btn-primary" style="width:100%;" onclick="unlock()">Unlock Dashboard</button>
+  </div>
+
+  <!-- DASHBOARD -->
+  <div id="dashboard" class="container" style="display:none;">
+    <div class="sec-note">
+      <strong>Security Recommendation:</strong> For production deployment, protect <code>/admin.html</code> using <strong>Cloudflare Zero Trust Access</strong> (email OTP) so authorization is enforced server-side.
+    </div>
+
+    <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px; margin-bottom:16px;">
+      <div>
+        <h2 style="font-family:'Poppins',sans-serif; color:var(--navy);">Telemetry &amp; Query Breakdown</h2>
+        <p style="font-size:0.85rem; color:var(--muted);">Live tracking of visitor inquiries, engine paths, admission leads, and ratings.</p>
+      </div>
+      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <button class="btn btn-primary" onclick="emailReport()">📧 Email Report</button>
+        <button class="btn btn-light" onclick="downloadCSV()">⬇️ Download CSV</button>
+        <button class="btn btn-danger" onclick="clearLogs()">🗑️ Clear Logs</button>
+      </div>
+    </div>
+
+    <div class="kpi-grid">
+      <div class="kpi"><small>Total Questions</small><strong id="kTotal">0</strong></div>
+      <div class="kpi"><small>Deterministic Hits</small><strong id="kDet">0</strong></div>
+      <div class="kpi"><small>Gemini LLM Reasoned</small><strong id="kLLM">0</strong></div>
+      <div class="kpi"><small>Admission Leads</small><strong id="kLeads">0</strong></div>
+      <div class="kpi" style="border-top-color:#F59E0B;"><small>Average Rating</small><strong id="kRating">—</strong></div>
+    </div>
+
+    <div class="charts-grid">
+      <div class="panel"><h3>Category Distribution</h3><canvas id="cCat" height="190"></canvas></div>
+      <div class="panel"><h3>Top Searched Topics</h3><canvas id="cTop" height="190"></canvas></div>
+      <div class="panel"><h3>Hourly Activity Volume</h3><canvas id="cHour" height="190"></canvas></div>
+    </div>
+
+    <div class="panel">
+      <h3>Live Query Stream</h3>
+      <table>
+        <thead><tr><th>Time</th><th>Visitor Question</th><th>Category</th><th>Engine Path</th></tr></thead>
+        <tbody id="qBody"></tbody>
+      </table>
+    </div>
+
+    <div class="panel">
+      <h3>Visitor Feedback &amp; Ratings</h3>
+      <table>
+        <thead><tr><th>Time</th><th>Visitor</th><th>Rating</th><th>Category</th><th>Comments</th></tr></thead>
+        <tbody id="fBody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <script>
+    const PIN = "BBPS2026";
+    const ADMIN_EMAIL = "nikhilpatel6105@gmail.com";
+    let charts = {};
+
+    function unlock() {
+      if (document.getElementById("pinInput").value.trim() === PIN) {
+        document.getElementById("gate").style.display = "none";
+        document.getElementById("dashboard").style.display = "block";
+        render();
+      } else {
+        alert("Incorrect PIN.");
+      }
+    }
+
+    function render() {
+      const logs = JSON.parse(localStorage.getItem("bbps_query_logs") || "[]");
+      const fb = JSON.parse(localStorage.getItem("bbps_feedback_logs") || "[]");
+      const leads = Number(localStorage.getItem("bbps_admission_leads") || 0);
+
+      document.getElementById("kTotal").innerText = logs.length;
+      document.getElementById("kDet").innerText = logs.filter(l => l.enginePath === "Fast-Action Module").length;
+      document.getElementById("kLLM").innerText = logs.filter(l => l.category === "LLM Reasoning").length;
+      document.getElementById("kLeads").innerText = leads;
+      document.getElementById("kRating").innerText = fb.length
+        ? "★ " + (fb.reduce((s, f) => s + Number(f.rating), 0) / fb.length).toFixed(1)
+        : "—";
+
+      document.getElementById("qBody").innerHTML = logs.length ? logs.map(l => {
+        const cls = l.enginePath === "Fast-Action Module" ? "tag-fast" : (l.category === "System Exception" ? "tag-err" : "tag-llm");
+        return `<tr><td>${l.time}</td><td>"${l.question}"</td><td>${l.category}</td><td><span class="tag ${cls}">${l.enginePath}</span></td></tr>`;
+      }).join("") : `<tr><td colspan="4" style="text-align:center;color:var(--muted);">No queries recorded yet.</td></tr>`;
+
+      document.getElementById("fBody").innerHTML = fb.length ? fb.map(f => `
+        <tr><td>${f.time}</td><td>${f.role}</td><td style="color:#D97706;">${"★".repeat(f.rating)}${"☆".repeat(5 - f.rating)}</td><td>${f.category}</td><td>${f.comment}</td></tr>
+      `).join("") : `<tr><td colspan="5" style="text-align:center;color:var(--muted);">No feedback recorded yet.</td></tr>`;
+
+      const catMap = {}, topMap = {}, hrMap = {};
+      logs.forEach(l => {
+        catMap[l.category] = (catMap[l.category] || 0) + 1;
+        const q = l.question.length > 26 ? l.question.slice(0, 26) + "…" : l.question;
+        topMap[q] = (topMap[q] || 0) + 1;
+        const hr = `${l.hour % 12 || 12} ${l.hour >= 12 ? "PM" : "AM"}`;
+        hrMap[hr] = (hrMap[hr] || 0) + 1;
+      });
+      const top5 = Object.entries(topMap).sort((a, b) => b[1] - a[1]).slice(0, 5);
+
+      makeChart("cCat", "doughnut", Object.keys(catMap), Object.values(catMap), ["#2563EB", "#16A34A", "#F59E0B", "#38BDF8", "#EF4444"]);
+      makeChart("cTop", "bar", top5.map(x => x[0]), top5.map(x => x[1]), "#102A56");
+      makeChart("cHour", "line", Object.keys(hrMap), Object.values(hrMap), "#2563EB");
+    }
+
+    function makeChart(id, type, labels, data, colors) {
+      if (charts[id]) charts[id].destroy();
+      charts[id] = new Chart(document.getElementById(id), {
+        type,
+        data: { labels: labels.length ? labels : ["No Data"], datasets: [{ label: "Count", data: data.length ? data : [0], backgroundColor: colors, borderColor: Array.isArray(colors) ? "#fff" : colors, tension: 0.35 }] },
+        options: { responsive: true, plugins: { legend: { display: type === "doughnut", position: "bottom" } } }
+      });
+    }
+
+    function downloadCSV() {
+      const logs = JSON.parse(localStorage.getItem("bbps_query_logs") || "[]");
+      let csv = "Time,Question,Category,Engine\n" + logs.map(l => `"${l.time}","${l.question.replace(/"/g, '""')}","${l.category}","${l.enginePath}"`).join("\n");
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv" }));
+      a.download = `BBPS_Telemetry_${new Date().toISOString().slice(0,10)}.csv`;
+      a.click();
+    }
+
+    function emailReport() {
+      const logs = JSON.parse(localStorage.getItem("bbps_query_logs") || "[]");
+      const body = encodeURIComponent(`BBPS Telemetry Summary\nTotal Queries: ${logs.length}\n\nRecent:\n` + logs.slice(0, 10).map(l => `[${l.time}] ${l.question}`).join("\n"));
+      window.location.href = `mailto:${ADMIN_EMAIL}?subject=BBPS%20AI%20Telemetry%20Report&body=${body}`;
+    }
+
+    function clearLogs() {
+      if (!confirm("Clear all stored query logs and feedback?")) return;
+      localStorage.removeItem("bbps_query_logs");
+      localStorage.removeItem("bbps_feedback_logs");
+      render();
+    }
+  </script>
+</body>
+</html>
