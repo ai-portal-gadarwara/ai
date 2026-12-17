@@ -9,7 +9,6 @@
     :root {
       --navy: #102A56;
       --royal: #2563EB;
-      --royal-hover: #1D4ED8;
       --bg: #F5F8FC;
       --card: #FFFFFF;
       --text: #0F172A;
@@ -21,22 +20,8 @@
     body { font-family: 'Inter', system-ui, sans-serif; background: var(--bg); color: var(--text); line-height: 1.6; }
     h1, h2, h3 { font-family: 'Poppins', sans-serif; }
 
-    .navbar {
-      background: var(--navy);
-      color: #fff;
-      padding: 14px 20px;
-      position: sticky;
-      top: 0;
-      z-index: 100;
-    }
-    .nav-inner {
-      max-width: 1120px;
-      margin: 0 auto;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 16px;
-    }
+    .navbar { background: var(--navy); color: #fff; padding: 14px 20px; position: sticky; top: 0; z-index: 100; }
+    .nav-inner { max-width: 1120px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; gap: 16px; }
     .brand { display: flex; align-items: center; gap: 10px; color: #fff; text-decoration: none; }
     .brand img { width: 40px; height: 40px; border-radius: 50%; background: #fff; padding: 2px; object-fit: contain; }
     .nav-links { display: flex; gap: 20px; font-size: 0.9rem; }
@@ -44,117 +29,40 @@
     .nav-links a:hover, .nav-links a.active { color: #38BDF8; }
 
     .wrap { max-width: 680px; margin: 44px auto; padding: 0 20px 60px; }
-    .card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 20px;
-      padding: 32px;
-      box-shadow: 0 12px 32px rgba(16, 42, 86, 0.08);
-      animation: fadeIn 0.3s ease;
-    }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 20px; padding: 32px; box-shadow: 0 12px 32px rgba(16, 42, 86, 0.08); animation: fadeIn 0.3s ease; }
     @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
 
-    .badge {
-      display: inline-block;
-      background: rgba(37, 99, 235, 0.1);
-      color: var(--royal);
-      font-size: 0.78rem;
-      font-weight: 700;
-      padding: 4px 12px;
-      border-radius: 999px;
-      text-transform: uppercase;
-      margin-bottom: 10px;
-    }
+    .badge { display: inline-block; background: rgba(37, 99, 235, 0.1); color: var(--royal); font-size: 0.78rem; font-weight: 700; padding: 4px 12px; border-radius: 999px; text-transform: uppercase; margin-bottom: 10px; }
     .subtitle { color: var(--muted); font-size: 0.94rem; margin: 6px 0 24px; }
 
     .field { margin-bottom: 20px; }
     label.field-label { display: block; font-size: 0.86rem; font-weight: 600; margin-bottom: 8px; color: var(--navy); }
 
-    /* Interactive 5-Star Rating */
     .stars { display: inline-flex; gap: 8px; }
-    .star-btn {
-      background: none;
-      border: none;
-      font-size: 2rem;
-      color: #CBD5E1;
-      cursor: pointer;
-      transition: transform 0.15s ease, color 0.15s ease;
-      padding: 0;
-    }
+    .star-btn { background: none; border: none; font-size: 2rem; color: #CBD5E1; cursor: pointer; transition: transform 0.15s ease, color 0.15s ease; padding: 0; }
     .star-btn:hover, .star-btn.active { color: #F59E0B; transform: scale(1.12); }
     .rating-hint { font-size: 0.82rem; color: var(--muted); margin-top: 4px; }
 
-    /* Choice Pills */
     .pill-group { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
-    .choice-btn {
-      background: #F8FAFC;
-      border: 1.5px solid var(--border);
-      border-radius: 12px;
-      padding: 11px 14px;
-      font-size: 0.88rem;
-      font-weight: 600;
-      color: var(--text);
-      cursor: pointer;
-      transition: all 0.2s;
-      text-align: center;
-    }
+    .exp-group { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+    .choice-btn { background: #F8FAFC; border: 1.5px solid var(--border); border-radius: 12px; padding: 11px 14px; font-size: 0.88rem; font-weight: 600; color: var(--text); cursor: pointer; transition: all 0.2s; text-align: center; }
     .choice-btn:hover { border-color: var(--royal); }
     .choice-btn.selected { background: var(--royal); color: #fff; border-color: var(--royal); }
 
-    .exp-group { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
-
-    input[type="text"], textarea {
-      width: 100%;
-      padding: 12px 14px;
-      border-radius: 12px;
-      border: 1.5px solid var(--border);
-      background: #F8FAFC;
-      font-family: inherit;
-      font-size: 0.92rem;
-      color: var(--text);
-    }
+    input[type="text"], textarea { width: 100%; padding: 12px 14px; border-radius: 12px; border: 1.5px solid var(--border); background: #F8FAFC; font-family: inherit; font-size: 0.92rem; color: var(--text); }
     input[type="text"]:focus, textarea:focus { outline: none; border-color: var(--royal); background: #fff; }
 
-    .anon-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      background: #F8FAFC;
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 12px 14px;
-      margin-bottom: 14px;
-    }
+    .anon-row { display: flex; align-items: center; background: #F8FAFC; border: 1px solid var(--border); border-radius: 12px; padding: 12px 14px; margin-bottom: 14px; }
     .anon-row label { display: flex; align-items: center; gap: 10px; font-size: 0.88rem; font-weight: 600; cursor: pointer; }
     .anon-row input[type="checkbox"] { width: 18px; height: 18px; accent-color: var(--royal); }
 
-    .submit-btn {
-      width: 100%;
-      background: linear-gradient(135deg, var(--royal), #1D4ED8);
-      color: #fff;
-      border: none;
-      border-radius: 12px;
-      padding: 14px;
-      font-size: 0.96rem;
-      font-weight: 700;
-      cursor: pointer;
-      transition: transform 0.15s, box-shadow 0.2s;
-    }
+    .submit-btn { width: 100%; background: linear-gradient(135deg, var(--royal), #1D4ED8); color: #fff; border: none; border-radius: 12px; padding: 14px; font-size: 0.96rem; font-weight: 700; cursor: pointer; transition: transform 0.15s, box-shadow 0.2s; }
     .submit-btn:hover { transform: translateY(-1px); box-shadow: 0 8px 20px rgba(37, 99, 235, 0.28); }
     .submit-btn:disabled { opacity: 0.65; cursor: not-allowed; }
 
-    .toast {
-      display: none;
-      margin-top: 18px;
-      padding: 14px 16px;
-      border-radius: 12px;
-      font-size: 0.9rem;
-      font-weight: 600;
-    }
+    .toast { display: none; margin-top: 18px; padding: 14px 16px; border-radius: 12px; font-size: 0.9rem; font-weight: 600; }
     .toast.success { display: block; background: #DCFCE7; color: var(--success); border: 1px solid #86EFAC; }
     .toast.error { display: block; background: #FEE2E2; color: #B91C1C; border: 1px solid #FCA5A5; }
-
-    /* Honeypot hidden from humans */
     .hp-field { position: absolute; left: -9999px; opacity: 0; pointer-events: none; }
 
     @media (max-width: 600px) {
@@ -173,10 +81,11 @@
         <strong>BBPS Gadarwara</strong>
       </a>
       <div class="nav-links">
-        <a href="index.html">Home</a>
-        <a href="index.html#helpdesk">AI Helpdesk</a>
-        <a href="index.html#admissions">Admission Enquiry</a>
+        <a href="index.html#helpdesk">Helpdesk</a>
+        <a href="index.html#about">About BBPS</a>
+        <a href="index.html#admissions">Admissions</a>
         <a href="feedback.html" class="active">Feedback</a>
+        <a href="index.html#contact">Contact</a>
       </div>
     </div>
   </nav>
@@ -188,10 +97,8 @@
       <p class="subtitle">Help Bal Bharati Public School, Gadarwara improve our AI Helpdesk and digital services.</p>
 
       <form id="publicFeedbackForm" onsubmit="submitPublicFeedback(event)">
-        <!-- Honeypot for spam bots -->
         <input type="text" id="hpWebsite" class="hp-field" tabindex="-1" autocomplete="off">
 
-        <!-- 1. 5-Star Rating -->
         <div class="field">
           <label class="field-label">1. Overall Rating *</label>
           <div class="stars" id="starsBox" role="radiogroup" aria-label="Star Rating">
@@ -204,7 +111,6 @@
           <div class="rating-hint" id="ratingHint">5 out of 5 stars</div>
         </div>
 
-        <!-- 2. Feedback Category -->
         <div class="field">
           <label class="field-label">2. Feedback Category *</label>
           <div class="pill-group" id="catGroup">
@@ -215,7 +121,6 @@
           </div>
         </div>
 
-        <!-- 3. Experience Selection -->
         <div class="field">
           <label class="field-label">3. How was your experience? *</label>
           <div class="exp-group" id="expGroup">
@@ -226,13 +131,11 @@
           </div>
         </div>
 
-        <!-- 4. Optional Comments -->
         <div class="field">
           <label class="field-label" for="fbComments">4. Comments or Suggestions (Optional)</label>
           <textarea id="fbComments" rows="3" maxlength="500" placeholder="Share what worked well or what we can improve..."></textarea>
         </div>
 
-        <!-- 5. Anonymous Option -->
         <div class="anon-row">
           <label>
             <input type="checkbox" id="anonCheck" checked onchange="toggleNameField()">
