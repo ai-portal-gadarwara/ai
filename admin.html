@@ -3,294 +3,125 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Faculty Dashboard — BBPS Gadarwara AI Portal</title>
+  <title>Faculty Analytics — BBPS Gadarwara</title>
+  <link rel="icon" type="image/png" href="logo.png">
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@600;700&display=swap" rel="stylesheet">
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
   <style>
     :root { --navy: #102A56; --royal: #2563EB; --bg: #F5F8FC; --border: #E2E8F0; --text: #0F172A; --muted: #64748B; }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body { font-family: 'Inter', system-ui, sans-serif; background: var(--bg); color: var(--text); }
-    .topbar { background: var(--navy); color: #fff; padding: 16px 24px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; }
-    .topbar h1 { font-family: 'Poppins', sans-serif; font-size: 1.12rem; }
-    .container { max-width: 1180px; margin: 28px auto; padding: 0 20px 50px; }
-
-    .btn { border: none; border-radius: 9px; padding: 9px 15px; font-weight: 600; font-size: 0.84rem; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; gap: 6px; }
+    .topbar { background: var(--navy); color: #fff; padding: 14px 22px; display: flex; justify-content: space-between; align-items: center; }
+    .topbar h1 { font-family: 'Poppins', sans-serif; font-size: 1.08rem; }
+    .container { max-width: 1160px; margin: 24px auto; padding: 0 20px 44px; }
+    .btn { border: none; border-radius: 8px; padding: 8px 14px; font-weight: 600; font-size: 0.84rem; cursor: pointer; text-decoration: none; }
     .btn-primary { background: var(--royal); color: #fff; }
     .btn-light { background: #fff; color: var(--navy); border: 1px solid var(--border); }
-    .btn-danger { background: #FEE2E2; color: #B91C1C; }
 
-    .login-card { max-width: 400px; margin: 80px auto; background: #fff; padding: 30px; border-radius: 18px; border: 1px solid var(--border); box-shadow: 0 12px 32px rgba(16,42,86,0.08); text-align: center; }
-    .login-card input { width: 100%; padding: 11px 14px; border-radius: 10px; border: 1.5px solid var(--border); margin: 14px 0; font-size: 0.95rem; }
-    .err-msg { color: #DC2626; font-size: 0.84rem; margin-bottom: 10px; min-height: 18px; }
+    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 14px; margin-bottom: 20px; }
+    .kpi { background: #fff; border: 1px solid var(--border); border-top: 3px solid var(--royal); border-radius: 12px; padding: 16px; }
+    .kpi small { color: var(--muted); font-weight: 600; font-size: 0.74rem; text-transform: uppercase; }
+    .kpi strong { display: block; font-size: 1.65rem; color: var(--navy); margin-top: 4px; font-family: 'Poppins', sans-serif; }
 
-    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 14px; margin-bottom: 22px; }
-    .kpi { background: #fff; border: 1px solid var(--border); border-top: 3px solid var(--royal); border-radius: 14px; padding: 18px; }
-    .kpi small { color: var(--muted); font-weight: 600; text-transform: uppercase; font-size: 0.74rem; }
-    .kpi strong { display: block; font-size: 1.75rem; color: var(--navy); margin: 4px 0; font-family: 'Poppins', sans-serif; }
-    .kpi span { font-size: 0.78rem; color: var(--muted); }
-
-    .filter-bar { background: #fff; border: 1px solid var(--border); border-radius: 14px; padding: 14px 18px; display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-end; margin-bottom: 20px; }
-    .filter-bar label { display: block; font-size: 0.76rem; font-weight: 600; color: var(--muted); margin-bottom: 4px; }
-    .filter-bar input, .filter-bar select { padding: 8px 10px; border-radius: 8px; border: 1.5px solid var(--border); font-size: 0.85rem; }
-
-    .charts-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 18px; margin-bottom: 22px; }
-    .panel { background: #fff; border: 1px solid var(--border); border-radius: 16px; padding: 20px; margin-bottom: 20px; overflow-x: auto; }
-    .panel h3 { font-family: 'Poppins', sans-serif; font-size: 1rem; color: var(--navy); margin-bottom: 14px; }
-
-    table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
-    th, td { text-align: left; padding: 10px; border-bottom: 1px solid var(--border); }
-    th { background: #F8FAFC; color: var(--navy); font-weight: 600; }
-    .pill { display: inline-block; padding: 2px 9px; border-radius: 999px; font-size: 0.74rem; font-weight: 600; }
-    .pill-pos { background: #DCFCE7; color: #166534; }
-    .pill-neg { background: #FEE2E2; color: #991B1B; }
-    .pill-neu { background: #E0F2FE; color: #0369A1; }
+    .charts-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 18px; margin-bottom: 20px; }
+    .panel { background: #fff; border: 1px solid var(--border); border-radius: 14px; padding: 18px; margin-bottom: 18px; overflow-x: auto; }
+    .panel h3 { font-family: 'Poppins', sans-serif; font-size: 0.98rem; color: var(--navy); margin-bottom: 12px; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.84rem; }
+    th, td { text-align: left; padding: 9px 10px; border-bottom: 1px solid var(--border); }
+    th { background: #F8FAFC; color: var(--navy); }
   </style>
 </head>
 <body>
   <div class="topbar">
-    <h1>🔒 BBPS Gadarwara — Faculty Feedback &amp; Analytics</h1>
+    <h1>📊 BBPS Gadarwara — Faculty Analytics &amp; Search Trends</h1>
     <div style="display:flex; gap:8px;">
-      <a href="index.html" class="btn btn-light">← Public Portal</a>
-      <button id="logoutBtn" class="btn btn-danger" style="display:none;" onclick="logout()">Logout</button>
+      <a href="index.html" class="btn btn-light">← Home</a>
+      <a href="chat.html" class="btn btn-primary">AI Helpdesk</a>
     </div>
   </div>
 
-  <!-- SERVER-AUTHENTICATED LOGIN -->
-  <div id="loginBox" class="login-card">
-    <h2 style="font-family:'Poppins',sans-serif; color:var(--navy); margin-bottom:6px;">Faculty Sign In</h2>
-    <p style="font-size:0.86rem; color:var(--muted);">Authenticated server-side via Cloudflare Worker.</p>
-    <input type="password" id="passInput" placeholder="Enter Faculty Passcode" onkeypress="if(event.key==='Enter') login()">
-    <div id="loginErr" class="err-msg"></div>
-    <button class="btn btn-primary" id="loginBtn" style="width:100%; justify-content:center;" onclick="login()">Sign In</button>
-  </div>
-
-  <!-- DASHBOARD -->
-  <main id="dash" class="container" style="display:none;">
-    <!-- Feedback KPIs -->
+  <main class="container">
     <div class="kpi-grid">
-      <div class="kpi"><small>Total Feedback</small><strong id="kCount">0</strong><span>Public + Chatbot</span></div>
-      <div class="kpi" style="border-top-color:#F59E0B;"><small>Average Star Rating</small><strong id="kAvg">—</strong><span>Out of 5.0</span></div>
-      <div class="kpi" style="border-top-color:#16A34A;"><small>Positive Feedback</small><strong id="kPos">0</strong><span id="kPosPct">0% (4–5 ★)</span></div>
-      <div class="kpi" style="border-top-color:#DC2626;"><small>Negative Feedback</small><strong id="kNeg">0</strong><span id="kNegPct">0% (1–2 ★)</span></div>
-      <div class="kpi"><small>Admission Leads</small><strong id="kLeads">0</strong><span>Local counter</span></div>
+      <div class="kpi"><small>Total Searches</small><strong id="kQueries">0</strong></div>
+      <div class="kpi"><small>Total Feedback</small><strong id="kFb">0</strong></div>
+      <div class="kpi" style="border-top-color:#F59E0B;"><small>Average Rating</small><strong id="kAvg">—</strong></div>
     </div>
 
-    <!-- Date & Rating Filters + Export -->
-    <div class="filter-bar">
-      <div>
-        <label for="fFrom">From Date</label>
-        <input type="date" id="fFrom" onchange="loadFeedback()">
-      </div>
-      <div>
-        <label for="fTo">To Date</label>
-        <input type="date" id="fTo" onchange="loadFeedback()">
-      </div>
-      <div>
-        <label for="fRating">Rating</label>
-        <select id="fRating" onchange="loadFeedback()">
-          <option value="">All Ratings</option>
-          <option value="5">5 Stars</option>
-          <option value="4">4 Stars</option>
-          <option value="3">3 Stars</option>
-          <option value="2">2 Stars</option>
-          <option value="1">1 Star</option>
-        </select>
-      </div>
-      <div>
-        <label for="fCat">Category</label>
-        <select id="fCat" onchange="loadFeedback()">
-          <option value="">All Categories</option>
-          <option value="AI Helpdesk">AI Helpdesk</option>
-          <option value="Website Experience">Website Experience</option>
-          <option value="Admission Enquiry">Admission Enquiry</option>
-          <option value="General Feedback">General Feedback</option>
-        </select>
-      </div>
-      <div style="margin-left:auto; display:flex; gap:8px;">
-        <button class="btn btn-light" onclick="resetFilters()">Reset</button>
-        <button class="btn btn-primary" onclick="exportServerCSV()">⬇️ Export CSV</button>
-      </div>
-    </div>
-
-    <!-- Charts -->
     <div class="charts-grid">
-      <div class="panel"><h3>Category-Wise Feedback</h3><canvas id="catChart" height="190"></canvas></div>
-      <div class="panel"><h3>Positive vs Negative Sentiment</h3><canvas id="sentChart" height="190"></canvas></div>
+      <div class="panel">
+        <h3>🔍 What People Search (Top Topics)</h3>
+        <canvas id="searchChart" height="200"></canvas>
+      </div>
+      <div class="panel">
+        <h3>⭐ Feedback by Category</h3>
+        <canvas id="fbChart" height="200"></canvas>
+      </div>
     </div>
 
-    <!-- Recent Feedback Table -->
     <div class="panel">
-      <h3>Recent Feedback Submissions</h3>
+      <h3>Recent Visitor Searches</h3>
       <table>
-        <thead>
-          <tr><th>Date</th><th>Category</th><th>Rating</th><th>Experience</th><th>Sentiment</th><th>Visitor</th><th>Comment / Reason</th></tr>
-        </thead>
-        <tbody id="fbBody"></tbody>
+        <thead><tr><th>Time</th><th>Question</th><th>Engine</th></tr></thead>
+        <tbody id="qBody"></tbody>
       </table>
     </div>
 
-    <!-- Preserved Query Telemetry Stream -->
     <div class="panel">
-      <h3>Recent Chatbot Query Telemetry (Local Browser Logs)</h3>
+      <h3>Stored 5-Star Feedback</h3>
       <table>
-        <thead><tr><th>Time</th><th>Question</th><th>Category</th><th>Engine Path</th></tr></thead>
-        <tbody id="qBody"></tbody>
+        <thead><tr><th>Time</th><th>Category</th><th>Rating</th><th>Comment</th></tr></thead>
+        <tbody id="fBody"></tbody>
       </table>
     </div>
   </main>
 
   <script>
-    const WORKER_ENDPOINT = "https://bbps-ai.nikhilpatel6105.workers.dev";
-    let charts = {};
+    const logs = JSON.parse(localStorage.getItem("bbps_query_logs") || "[]");
+    const fb = JSON.parse(localStorage.getItem("bbps_feedback_logs") || "[]");
 
-    function getToken() { return sessionStorage.getItem("bbps_faculty_token") || ""; }
+    document.getElementById("kQueries").textContent = logs.length;
+    document.getElementById("kFb").textContent = fb.length;
+    document.getElementById("kAvg").textContent = fb.length
+      ? "★ " + (fb.reduce((s, x) => s + Number(x.rating || 0), 0) / fb.length).toFixed(1)
+      : "—";
 
-    async function login() {
-      const pass = document.getElementById("passInput").value;
-      const err = document.getElementById("loginErr");
-      const btn = document.getElementById("loginBtn");
-      err.textContent = "";
-      btn.disabled = true;
+    // What People Search Graph (Top 6 Queries)
+    const topicCounts = {};
+    logs.forEach((l) => {
+      const label = l.question.length > 28 ? l.question.slice(0, 28) + "…" : l.question;
+      topicCounts[label] = (topicCounts[label] || 0) + 1;
+    });
+    const topSearches = Object.entries(topicCounts).sort((a, b) => b[1] - a[1]).slice(0, 6);
 
-      try {
-        const res = await fetch(`${WORKER_ENDPOINT}/api/admin/login`, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ passcode: pass })
-        });
-        const data = await res.json();
-        if (res.ok && data.token) {
-          sessionStorage.setItem("bbps_faculty_token", data.token);
-          showDashboard();
-        } else {
-          err.textContent = data.error || "Authentication failed.";
-        }
-      } catch {
-        err.textContent = "Could not reach authentication server.";
-      } finally {
-        btn.disabled = false;
-      }
-    }
+    new Chart(document.getElementById("searchChart"), {
+      type: "bar",
+      data: {
+        labels: topSearches.length ? topSearches.map((x) => x[0]) : ["No searches yet"],
+        datasets: [{ label: "Times Searched", data: topSearches.length ? topSearches.map((x) => x[1]) : [0], backgroundColor: "#2563EB", borderRadius: 6 }]
+      },
+      options: { responsive: true, plugins: { legend: { display: false } } }
+    });
 
-    function logout() {
-      sessionStorage.removeItem("bbps_faculty_token");
-      document.getElementById("dash").style.display = "none";
-      document.getElementById("logoutBtn").style.display = "none";
-      document.getElementById("loginBox").style.display = "block";
-      document.getElementById("passInput").value = "";
-    }
+    // Feedback Category Graph
+    const catCounts = {};
+    fb.forEach((f) => { catCounts[f.category] = (catCounts[f.category] || 0) + 1; });
 
-    function showDashboard() {
-      document.getElementById("loginBox").style.display = "none";
-      document.getElementById("dash").style.display = "block";
-      document.getElementById("logoutBtn").style.display = "inline-flex";
-      loadFeedback();
-      renderLocalQueries();
-    }
+    new Chart(document.getElementById("fbChart"), {
+      type: "doughnut",
+      data: {
+        labels: Object.keys(catCounts).length ? Object.keys(catCounts) : ["No feedback yet"],
+        datasets: [{ data: Object.values(catCounts).length ? Object.values(catCounts) : [1], backgroundColor: ["#2563EB", "#102A56", "#38BDF8", "#F59E0B"] }]
+      },
+      options: { responsive: true, plugins: { legend: { position: "bottom" } } }
+    });
 
-    function buildFilterQuery() {
-      const params = new URLSearchParams();
-      const from = document.getElementById("fFrom").value;
-      const to = document.getElementById("fTo").value;
-      const rating = document.getElementById("fRating").value;
-      const cat = document.getElementById("fCat").value;
-      if (from) params.set("from", from);
-      if (to) params.set("to", to);
-      if (rating) params.set("rating", rating);
-      if (cat) params.set("category", cat);
-      return params.toString();
-    }
+    document.getElementById("qBody").innerHTML = logs.length
+      ? logs.slice(0, 20).map((l) => `<tr><td>${l.time}</td><td>"${l.question}"</td><td>${l.enginePath}</td></tr>`).join("")
+      : `<tr><td colspan="3" style="text-align:center; color:var(--muted);">No searches logged yet.</td></tr>`;
 
-    function resetFilters() {
-      ["fFrom", "fTo", "fRating", "fCat"].forEach((id) => (document.getElementById(id).value = ""));
-      loadFeedback();
-    }
-
-    async function loadFeedback() {
-      const qs = buildFilterQuery();
-      try {
-        const res = await fetch(`${WORKER_ENDPOINT}/api/admin/feedback${qs ? "?" + qs : ""}`, {
-          headers: { Authorization: `Bearer ${getToken()}` }
-        });
-        if (res.status === 401) return logout();
-        const data = await res.json();
-        renderFeedbackUI(data.items || []);
-      } catch {
-        alert("Failed to load feedback data from server.");
-      }
-    }
-
-    function renderFeedbackUI(items) {
-      const total = items.length;
-      const avg = total ? (items.reduce((s, i) => s + Number(i.rating || 0), 0) / total).toFixed(1) : "—";
-      const pos = items.filter((i) => i.sentiment === "positive").length;
-      const neg = items.filter((i) => i.sentiment === "negative").length;
-
-      document.getElementById("kCount").textContent = total;
-      document.getElementById("kAvg").textContent = avg === "—" ? "—" : `★ ${avg}`;
-      document.getElementById("kPos").textContent = pos;
-      document.getElementById("kPosPct").textContent = total ? `${Math.round((pos / total) * 100)}% positive` : "0%";
-      document.getElementById("kNeg").textContent = neg;
-      document.getElementById("kNegPct").textContent = total ? `${Math.round((neg / total) * 100)}% negative` : "0%";
-      document.getElementById("kLeads").textContent = Number(localStorage.getItem("bbps_admission_leads") || 0);
-
-      // Table
-      const tbody = document.getElementById("fbBody");
-      tbody.innerHTML = total ? items.map((r) => {
-        const date = new Date(r.timestamp).toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" });
-        const sCls = r.sentiment === "positive" ? "pill-pos" : r.sentiment === "negative" ? "pill-neg" : "pill-neu";
-        const detail = [r.reason, r.comment].filter(Boolean).join(" — ") || "—";
-        return `<tr>
-          <td>${date}</td>
-          <td>${r.category}</td>
-          <td style="color:#D97706; font-weight:700;">${"★".repeat(r.rating)}${"☆".repeat(5 - r.rating)}</td>
-          <td>${r.experience || "—"}</td>
-          <td><span class="pill ${sCls}">${r.sentiment}</span></td>
-          <td>${r.visitorName}</td>
-          <td>${detail}</td>
-        </tr>`;
-      }).join("") : `<tr><td colspan="7" style="text-align:center; color:var(--muted);">No feedback matching these filters.</td></tr>`;
-
-      // Category Chart
-      const catCounts = {};
-      items.forEach((i) => { catCounts[i.category] = (catCounts[i.category] || 0) + 1; });
-      drawChart("catChart", "bar", Object.keys(catCounts), Object.values(catCounts), "#2563EB");
-
-      // Sentiment Chart
-      const neu = total - pos - neg;
-      drawChart("sentChart", "doughnut", ["Positive", "Neutral", "Negative"], [pos, neu, neg], ["#16A34A", "#38BDF8", "#DC2626"]);
-    }
-
-    function drawChart(id, type, labels, data, colors) {
-      if (charts[id]) charts[id].destroy();
-      charts[id] = new Chart(document.getElementById(id), {
-        type,
-        data: { labels: labels.length ? labels : ["No Data"], datasets: [{ label: "Count", data: data.length ? data : [0], backgroundColor: colors }] },
-        options: { responsive: true, plugins: { legend: { display: type === "doughnut", position: "bottom" } } }
-      });
-    }
-
-    async function exportServerCSV() {
-      const qs = buildFilterQuery();
-      const res = await fetch(`${WORKER_ENDPOINT}/api/admin/feedback/export${qs ? "?" + qs : ""}`, {
-        headers: { Authorization: `Bearer ${getToken()}` }
-      });
-      if (res.status === 401) return logout();
-      const blob = await res.blob();
-      const a = document.createElement("a");
-      a.href = URL.createObjectURL(blob);
-      a.download = `BBPS_Feedback_${new Date().toISOString().slice(0, 10)}.csv`;
-      a.click();
-    }
-
-    function renderLocalQueries() {
-      const logs = JSON.parse(localStorage.getItem("bbps_query_logs") || "[]");
-      document.getElementById("qBody").innerHTML = logs.length
-        ? logs.slice(0, 20).map((l) => `<tr><td>${l.time}</td><td>"${l.question}"</td><td>${l.category}</td><td>${l.enginePath}</td></tr>`).join("")
-        : `<tr><td colspan="4" style="text-align:center; color:var(--muted);">No local queries recorded yet.</td></tr>`;
-    }
-
-    if (getToken()) showDashboard();
+    document.getElementById("fBody").innerHTML = fb.length
+      ? fb.slice(0, 20).map((f) => `<tr><td>${f.time}</td><td>${f.category}</td><td style="color:#D97706;">${"★".repeat(f.rating)}${"☆".repeat(5 - f.rating)}</td><td>${f.comment}</td></tr>`).join("")
+      : `<tr><td colspan="4" style="text-align:center; color:var(--muted);">No feedback submitted yet.</td></tr>`;
   </script>
 </body>
 </html>
