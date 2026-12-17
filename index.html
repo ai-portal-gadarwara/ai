@@ -1,739 +1,127 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="light">
+<html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Bal Bharati Public School, Gadarwara — Official AI Portal</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@600;700;800&display=swap" rel="stylesheet">
+  <title>Faculty Analytics — BBPS Gadarwara</title>
+  <link rel="icon" type="image/png" href="logo.png">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@600;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
   <style>
-    :root {
-      --navy: #102A56;
-      --navy-deep: #0B1E3E;
-      --royal: #2563EB;
-      --royal-hover: #1D4ED8;
-      --cyan: #38BDF8;
-      --bg: #F5F8FC;
-      --surface: #FFFFFF;
-      --surface-soft: #F8FAFC;
-      --text: #0F172A;
-      --muted: #475569;
-      --border: #E2E8F0;
-      --shadow-sm: 0 2px 10px rgba(16, 42, 86, 0.06);
-      --shadow-md: 0 14px 36px rgba(16, 42, 86, 0.10);
-      --radius: 16px;
-      --success: #15803D;
-      --danger: #DC2626;
-    }
-    [data-theme="dark"] {
-      --bg: #0B1220;
-      --surface: #111C31;
-      --surface-soft: #172540;
-      --text: #F1F5F9;
-      --muted: #94A3B8;
-      --border: #243554;
-    }
-
+    :root { --navy: #102A56; --royal: #2563EB; --bg: #F5F8FC; --border: #E2E8F0; --text: #0F172A; --muted: #64748B; }
     * { box-sizing: border-box; margin: 0; padding: 0; }
-    html { scroll-behavior: smooth; }
-    body { font-family: 'Inter', system-ui, sans-serif; background: var(--bg); color: var(--text); line-height: 1.6; transition: background 0.25s, color 0.25s; }
-    h1, h2, h3, h4 { font-family: 'Poppins', sans-serif; line-height: 1.25; }
-    a { color: inherit; text-decoration: none; }
-    button { font-family: inherit; cursor: pointer; }
-
-    .container { max-width: 1120px; margin: 0 auto; padding: 0 20px; }
-    section.section { padding: 80px 0; }
-
-    /* Navbar */
-    .navbar { position: sticky; top: 0; z-index: 1000; background: rgba(16, 42, 86, 0.96); backdrop-filter: blur(12px); color: #fff; border-bottom: 1px solid rgba(56,189,248,0.2); }
-    .nav-inner { display: flex; align-items: center; justify-content: space-between; min-height: 70px; gap: 16px; }
-    .brand { display: flex; align-items: center; gap: 12px; }
-    .brand-logo { width: 44px; height: 44px; border-radius: 50%; background: #fff; padding: 3px; object-fit: contain; }
-    .brand-text strong { display: block; font-size: 0.98rem; }
-    .brand-text span { display: block; font-size: 0.74rem; color: #BAE6FD; }
-    .nav-links { display: flex; align-items: center; gap: 24px; font-size: 0.9rem; font-weight: 500; }
-    .nav-links a { color: #E2E8F0; transition: color 0.2s; }
-    .nav-links a:hover { color: var(--cyan); }
-    .nav-controls { display: flex; align-items: center; gap: 8px; }
-    .btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; border: none; border-radius: 10px; padding: 9px 16px; font-size: 0.86rem; font-weight: 600; transition: all 0.2s; }
+    body { font-family: 'Inter', system-ui, sans-serif; background: var(--bg); color: var(--text); }
+    .topbar { background: var(--navy); color: #fff; padding: 14px 22px; display: flex; justify-content: space-between; align-items: center; }
+    .topbar h1 { font-family: 'Poppins', sans-serif; font-size: 1.08rem; }
+    .container { max-width: 1160px; margin: 24px auto; padding: 0 20px 44px; }
+    .btn { border: none; border-radius: 8px; padding: 8px 14px; font-weight: 600; font-size: 0.84rem; cursor: pointer; text-decoration: none; }
     .btn-primary { background: var(--royal); color: #fff; }
-    .btn-primary:hover { background: var(--royal-hover); }
-    .btn-glass { background: rgba(255,255,255,0.12); color: #fff; border: 1px solid rgba(255,255,255,0.22); }
-    .mobile-menu-btn { display: none; background: transparent; border: 1px solid rgba(255,255,255,0.3); color: #fff; padding: 7px 11px; border-radius: 8px; font-size: 1.1rem; }
+    .btn-light { background: #fff; color: var(--navy); border: 1px solid var(--border); }
 
-    /* Welcome Banner */
-    .hero { background: linear-gradient(135deg, var(--navy-deep), var(--navy) 60%, #1D4ED8); color: #fff; padding: 64px 0 88px; text-align: center; }
-    .motto { display: inline-block; background: rgba(56,189,248,0.16); border: 1px solid rgba(56,189,248,0.38); color: #E0F2FE; padding: 5px 14px; border-radius: 999px; font-size: 0.8rem; font-weight: 600; margin-bottom: 16px; }
-    .hero h1 { font-size: clamp(1.9rem, 3.6vw, 2.75rem); max-width: 780px; margin: 0 auto 14px; }
-    .hero p { color: #CBD5E1; font-size: 1rem; max-width: 600px; margin: 0 auto 26px; }
-    .hero-actions { display: flex; justify-content: center; flex-wrap: wrap; gap: 12px; }
+    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 14px; margin-bottom: 20px; }
+    .kpi { background: #fff; border: 1px solid var(--border); border-top: 3px solid var(--royal); border-radius: 12px; padding: 16px; }
+    .kpi small { color: var(--muted); font-weight: 600; font-size: 0.74rem; text-transform: uppercase; }
+    .kpi strong { display: block; font-size: 1.65rem; color: var(--navy); margin-top: 4px; font-family: 'Poppins', sans-serif; }
 
-    /* AI Helpdesk */
-    .helpdesk-wrap { margin-top: -52px; position: relative; z-index: 10; padding-bottom: 24px; }
-    .chat-card { background: var(--surface); border: 1px solid var(--border); border-radius: 20px; box-shadow: var(--shadow-md); overflow: hidden; }
-    .chat-topbar { background: var(--surface-soft); border-bottom: 1px solid var(--border); padding: 14px 20px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; }
-    .chat-id { display: flex; align-items: center; gap: 10px; }
-    .dot { width: 10px; height: 10px; border-radius: 50%; background: #22C55E; box-shadow: 0 0 0 4px rgba(34,197,94,0.2); }
-    .tool-btn { background: var(--surface); color: var(--text); border: 1px solid var(--border); border-radius: 8px; padding: 6px 11px; font-size: 0.8rem; font-weight: 600; }
-
-    .prompts-strip { display: flex; gap: 8px; padding: 12px 20px; overflow-x: auto; background: var(--surface); border-bottom: 1px solid var(--border); }
-    .prompts-strip::-webkit-scrollbar { height: 0; }
-    .prompt-chip { flex-shrink: 0; background: var(--surface-soft); border: 1px solid var(--border); color: var(--text); padding: 7px 14px; border-radius: 999px; font-size: 0.82rem; font-weight: 500; }
-    .prompt-chip:hover { background: var(--royal); color: #fff; border-color: var(--royal); }
-
-    .chat-messages { height: 420px; overflow-y: auto; padding: 20px; display: flex; flex-direction: column; gap: 14px; background: var(--bg); }
-    .msg { max-width: 82%; padding: 14px 16px; border-radius: 16px; font-size: 0.93rem; animation: fadeUp 0.2s ease; }
-    @keyframes fadeUp { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
-    .msg.user { align-self: flex-end; background: var(--royal); color: #fff; border-bottom-right-radius: 4px; }
-    .msg.bot { align-self: flex-start; background: var(--surface); border: 1px solid var(--border); box-shadow: var(--shadow-sm); border-bottom-left-radius: 4px; }
-
-    .msg-meta { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-top: 10px; padding-top: 8px; border-top: 1px dashed var(--border); font-size: 0.76rem; color: var(--muted); }
-    .source-pill { background: rgba(37,99,235,0.09); color: var(--royal); padding: 2px 8px; border-radius: 6px; font-weight: 600; }
-    .msg-actions { display: flex; gap: 6px; align-items: center; }
-    .mini-btn { background: var(--surface-soft); border: 1px solid var(--border); color: var(--muted); border-radius: 6px; padding: 3px 8px; font-size: 0.75rem; font-weight: 600; }
-    .mini-btn:hover { color: var(--royal); border-color: var(--royal); }
-
-    /* Thumbs-down optional reason drawer */
-    .reason-box { margin-top: 10px; padding: 10px 12px; background: var(--surface-soft); border: 1px solid var(--border); border-radius: 10px; font-size: 0.8rem; }
-    .reason-chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0 8px; }
-    .reason-chip { background: var(--surface); border: 1px solid var(--border); border-radius: 999px; padding: 4px 10px; font-size: 0.75rem; color: var(--text); }
-    .reason-chip.selected { background: var(--royal); color: #fff; border-color: var(--royal); }
-
-    .typing-dots { display: inline-flex; gap: 5px; }
-    .typing-dots span { width: 8px; height: 8px; border-radius: 50%; background: var(--royal); animation: bounce 1.2s infinite ease-in-out; }
-    .typing-dots span:nth-child(2) { animation-delay: 0.15s; }
-    .typing-dots span:nth-child(3) { animation-delay: 0.3s; }
-    @keyframes bounce { 0%,80%,100% { transform: scale(0.6); opacity: 0.4; } 40% { transform: scale(1); opacity: 1; } }
-
-    .chat-input-bar { display: flex; align-items: center; gap: 10px; padding: 14px 18px; background: var(--surface); border-top: 1px solid var(--border); }
-    .chat-input-bar input { flex: 1; padding: 12px 15px; border-radius: 12px; border: 1.5px solid var(--border); background: var(--surface-soft); color: var(--text); font-size: 0.94rem; }
-    .mic-btn { width: 44px; height: 44px; border-radius: 12px; border: 1.5px solid var(--border); background: var(--surface-soft); font-size: 1.1rem; }
-    .mic-btn.listening { background: #FEE2E2; border-color: var(--danger); }
-
-    /* Clean 2-Column Grids */
-    .section-head { text-align: center; max-width: 620px; margin: 0 auto 40px; }
-    .section-tag { display: inline-block; color: var(--royal); background: rgba(37,99,235,0.1); padding: 4px 12px; border-radius: 999px; font-size: 0.76rem; font-weight: 700; text-transform: uppercase; margin-bottom: 10px; }
-    .section-head h2 { font-size: clamp(1.5rem, 2.5vw, 2rem); margin-bottom: 8px; }
-    .section-head p { color: var(--muted); font-size: 0.94rem; }
-
-    .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 22px; }
-    .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 24px; box-shadow: var(--shadow-sm); }
-    .card-icon { width: 42px; height: 42px; border-radius: 10px; background: rgba(37,99,235,0.1); display: flex; align-items: center; justify-content: center; font-size: 1.25rem; margin-bottom: 12px; }
-    .card h3 { font-size: 1.05rem; margin-bottom: 6px; }
-    .card p { font-size: 0.89rem; color: var(--muted); }
-
-    /* Collapsible FAQs */
-    .faq-wrap { max-width: 820px; margin: 36px auto 0; display: flex; flex-direction: column; gap: 10px; }
-    details.faq-item { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 14px 18px; }
-    details.faq-item summary { font-weight: 600; font-size: 0.93rem; cursor: pointer; list-style: none; display: flex; justify-content: space-between; align-items: center; }
-    details.faq-item summary::after { content: "+"; font-size: 1.2rem; color: var(--royal); }
-    details.faq-item[open] summary::after { content: "−"; }
-    details.faq-item p { margin-top: 10px; font-size: 0.88rem; color: var(--muted); }
-
-    /* Admission Form */
-    .adm-card { max-width: 720px; margin: 0 auto; background: var(--surface); border: 1px solid var(--border); border-radius: 20px; padding: 30px; box-shadow: var(--shadow-md); }
-    .field { margin-bottom: 14px; }
-    .field label { display: block; font-size: 0.82rem; font-weight: 600; margin-bottom: 5px; }
-    .field input, .field select, .field textarea { width: 100%; padding: 10px 12px; border-radius: 10px; border: 1.5px solid var(--border); background: var(--surface-soft); color: var(--text); font-size: 0.9rem; }
-    .privacy-note { background: rgba(37,99,235,0.06); border: 1px solid rgba(37,99,235,0.2); border-radius: 10px; padding: 10px 14px; font-size: 0.8rem; color: var(--muted); margin-bottom: 16px; }
-
-    /* Footer */
-    footer { background: var(--navy-deep); color: #CBD5E1; padding: 48px 0 24px; }
-    .footer-grid { display: grid; grid-template-columns: 1.4fr 1fr 1fr; gap: 28px; margin-bottom: 28px; }
-    footer h4 { color: #fff; margin-bottom: 10px; font-size: 0.98rem; }
-    footer ul { list-style: none; font-size: 0.87rem; }
-    footer li { margin-bottom: 7px; }
-    .footer-bottom { border-top: 1px solid rgba(255,255,255,0.12); padding-top: 16px; display: flex; flex-wrap: wrap; justify-content: space-between; font-size: 0.78rem; color: #94A3B8; gap: 10px; }
-
-    @media (max-width: 768px) {
-      .grid-2, .footer-grid { grid-template-columns: 1fr; }
-      .nav-links { display: none; }
-      .nav-links.open { display: flex; flex-direction: column; position: absolute; top: 70px; left: 0; right: 0; background: var(--navy-deep); padding: 16px 20px; }
-      .mobile-menu-btn { display: inline-block; }
-      .msg { max-width: 92%; }
-    }
+    .charts-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 18px; margin-bottom: 20px; }
+    .panel { background: #fff; border: 1px solid var(--border); border-radius: 14px; padding: 18px; margin-bottom: 18px; overflow-x: auto; }
+    .panel h3 { font-family: 'Poppins', sans-serif; font-size: 0.98rem; color: var(--navy); margin-bottom: 12px; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.84rem; }
+    th, td { text-align: left; padding: 9px 10px; border-bottom: 1px solid var(--border); }
+    th { background: #F8FAFC; color: var(--navy); }
   </style>
 </head>
 <body>
+  <div class="topbar">
+    <h1>📊 BBPS Gadarwara — Faculty Analytics &amp; Search Trends</h1>
+    <div style="display:flex; gap:8px;">
+      <a href="index.html" class="btn btn-light">← Home</a>
+      <a href="chat.html" class="btn btn-primary">AI Helpdesk</a>
+    </div>
+  </div>
 
-  <!-- 1. NAVBAR -->
-  <nav class="navbar">
-    <div class="container nav-inner">
-      <a href="#top" class="brand">
-        <img src="logo.png" alt="BBPS Logo" class="brand-logo" onerror="this.style.display='none'">
-        <div class="brand-text">
-          <strong>Bal Bharati Public School</strong>
-          <span>Gadarwara • Official AI Portal</span>
-        </div>
-      </a>
-      <div class="nav-links" id="navLinks">
-        <a href="#top">Home</a>
-        <a href="#helpdesk">AI Helpdesk</a>
-        <a href="#admissions">Admission Enquiry</a>
-        <a href="feedback.html">Feedback</a>
+  <main class="container">
+    <div class="kpi-grid">
+      <div class="kpi"><small>Total Searches</small><strong id="kQueries">0</strong></div>
+      <div class="kpi"><small>Total Feedback</small><strong id="kFb">0</strong></div>
+      <div class="kpi" style="border-top-color:#F59E0B;"><small>Average Rating</small><strong id="kAvg">—</strong></div>
+    </div>
+
+    <div class="charts-grid">
+      <div class="panel">
+        <h3>🔍 What People Search (Top Topics)</h3>
+        <canvas id="searchChart" height="200"></canvas>
       </div>
-      <div class="nav-controls">
-        <button class="btn btn-glass" id="langToggle" onclick="toggleLanguage()">हिंदी</button>
-        <button class="btn btn-glass" id="themeToggle" onclick="toggleTheme()">🌙</button>
-        <button class="mobile-menu-btn" onclick="document.getElementById('navLinks').classList.toggle('open')">☰</button>
+      <div class="panel">
+        <h3>⭐ Feedback by Category</h3>
+        <canvas id="fbChart" height="200"></canvas>
       </div>
     </div>
-  </nav>
 
-  <!-- 2. WELCOME BANNER -->
-  <header id="top" class="hero">
-    <div class="container">
-      <div class="motto">✨ हंसो नयतु नः प्रज्ञाम् • Child Education Society, New Delhi</div>
-      <h1 data-i18n="heroTitle">Official AI Academic Counselor for BBPS Gadarwara</h1>
-      <p data-i18n="heroSub">Instant, verified guidance on CBSE admissions, Senior Secondary streams, Atal Tinkering Lab, and student support—in English and Hindi.</p>
-      <div class="hero-actions">
-        <a href="#helpdesk" class="btn btn-primary">💬 Ask AI Helpdesk</a>
-        <a href="#admissions" class="btn btn-glass">📝 Admission Enquiry</a>
-      </div>
+    <div class="panel">
+      <h3>Recent Visitor Searches</h3>
+      <table>
+        <thead><tr><th>Time</th><th>Question</th><th>Engine</th></tr></thead>
+        <tbody id="qBody"></tbody>
+      </table>
     </div>
-  </header>
 
-  <!-- 3. AI HELPDESK -->
-  <section id="helpdesk" class="helpdesk-wrap">
-    <div class="container">
-      <div class="chat-card">
-        <div class="chat-topbar">
-          <div class="chat-id">
-            <span class="dot"></span>
-            <div>
-              <strong>BBPS AI Academic Counselor</strong>
-              <small style="display:block; color:var(--muted); font-size:0.78rem;">Verified School Knowledge • Voice &amp; Bilingual Ready</small>
-            </div>
-          </div>
-          <div style="display:flex; gap:8px;">
-            <button class="tool-btn" id="autoSpeakBtn" onclick="toggleAutoSpeak()">🔊 Voice: ON</button>
-            <button class="tool-btn" onclick="clearConversation()">🗑️ Clear</button>
-          </div>
-        </div>
-
-        <div class="prompts-strip" id="promptsStrip"></div>
-        <div class="chat-messages" id="chatMessages" aria-live="polite"></div>
-
-        <div class="chat-input-bar">
-          <button class="mic-btn" id="micBtn" onclick="startVoiceInput()" title="Speak (English/Hindi)">🎤</button>
-          <input type="text" id="chatInput" placeholder="Ask about admissions, ATL lab, math support, or timings..." onkeypress="if(event.key==='Enter') sendMessage()">
-          <button class="btn btn-primary" id="sendBtn" onclick="sendMessage()">Send</button>
-        </div>
-      </div>
+    <div class="panel">
+      <h3>Stored 5-Star Feedback</h3>
+      <table>
+        <thead><tr><th>Time</th><th>Category</th><th>Rating</th><th>Comment</th></tr></thead>
+        <tbody id="fBody"></tbody>
+      </table>
     </div>
-  </section>
-
-  <!-- 4. WHY CHOOSE BBPS? (2-Column Grid) -->
-  <section class="section">
-    <div class="container">
-      <div class="section-head">
-        <span class="section-tag">Why Choose BBPS?</span>
-        <h2>Academic Excellence &amp; Student Care</h2>
-        <p>Led by Principal Dr. Anurag Pandey under the Child Education Society, New Delhi.</p>
-      </div>
-      <div class="grid-2">
-        <div class="card">
-          <div class="card-icon">🎓</div>
-          <h3>100% CBSE Board Results</h3>
-          <p>Consistent 100% pass record across Class 10 and Class 12 with Science (PCM/PCB + AI/CS) and Commerce streams.</p>
-        </div>
-        <div class="card">
-          <div class="card-icon">📐</div>
-          <h3>Zero-Period Remedial Support</h3>
-          <p>Diagnostic skill mapping and daily doubt-clearing sessions to help students master Mathematics and Sciences.</p>
-        </div>
-        <div class="card">
-          <div class="card-icon">🛡️</div>
-          <h3>Safe NTPC Township Campus</h3>
-          <p>CCTV-monitored campus with structured visitor protocol and dedicated parent interaction hours.</p>
-        </div>
-        <div class="card">
-          <div class="card-icon">🌐</div>
-          <h3>24/7 Bilingual AI Support</h3>
-          <p>Round-the-clock parent counseling in English and Hindi with voice readout and instant guidance.</p>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- 5. SCHOOL FACILITIES (2-Column Grid + Collapsible FAQs) -->
-  <section class="section" style="background: var(--surface-soft); border-top: 1px solid var(--border); border-bottom: 1px solid var(--border);">
-    <div class="container">
-      <div class="section-head">
-        <span class="section-tag">School Facilities</span>
-        <h2>Modern Labs &amp; Holistic Growth</h2>
-      </div>
-      <div class="grid-2">
-        <div class="card">
-          <div class="card-icon">🤖</div>
-          <h3>Atal Tinkering Lab (ATL)</h3>
-          <p>NITI Aayog supported hub with 3D printers, Arduino/Raspberry Pi robotics, and IoT prototyping for Class 6+.</p>
-        </div>
-        <div class="card">
-          <div class="card-icon">💻</div>
-          <h3>AI &amp; Computer Labs</h3>
-          <p>Dedicated labs for CBSE Artificial Intelligence, Python programming, and hands-on capstone projects.</p>
-        </div>
-        <div class="card">
-          <div class="card-icon">⚽</div>
-          <h3>Sports Arena</h3>
-          <p>Structured coaching in Football, Cricket, Basketball, Athletics, Kabaddi, and Yoga.</p>
-        </div>
-        <div class="card">
-          <div class="card-icon">📚</div>
-          <h3>Library &amp; Smart Classrooms</h3>
-          <p>Interactive learning spaces supporting conceptual clarity across primary and senior secondary grades.</p>
-        </div>
-      </div>
-
-      <!-- Collapsible FAQs -->
-      <div class="faq-wrap">
-        <details class="faq-item">
-          <summary>What are the school and Principal visiting hours?</summary>
-          <p>School runs 07:30 AM – 02:00 PM (Admin Desk: 07:45 AM – 02:00 PM, Mon–Sat; 2nd &amp; 4th Saturdays closed). Principal Dr. Anurag Pandey meets parents from 10:00 AM – 11:30 AM on working days.</p>
-        </details>
-        <details class="faq-item">
-          <summary>What is the age eligibility for Admissions 2026–27?</summary>
-          <p>As of 31st March 2026: Nursery requires 3+ years and Class 1 requires 6+ years. Required documents: Birth Certificate, Aadhaar cards, Transfer Certificate (Class 2+), and photographs.</p>
-        </details>
-        <details class="faq-item">
-          <summary>How does BBPS support students weak in Mathematics?</summary>
-          <p>Through diagnostic pre-tests, daily zero-period clearing classes, hands-on ATL math visualization, and regular PTMs.</p>
-        </details>
-      </div>
-    </div>
-  </section>
-
-  <!-- 6. ADMISSION ENQUIRY -->
-  <section id="admissions" class="section">
-    <div class="container">
-      <div class="section-head">
-        <span class="section-tag">Admissions 2026–27</span>
-        <h2>Admission Enquiry Form</h2>
-        <p>Submit your details and our admission desk will assist you during working hours.</p>
-      </div>
-      <div class="adm-card">
-        <form id="admissionForm" onsubmit="handleAdmissionSubmit(event)">
-          <div class="grid-2" style="gap:14px;">
-            <div class="field">
-              <label for="admStudent">Student Full Name *</label>
-              <input type="text" id="admStudent" required placeholder="e.g. Aarav Sharma">
-            </div>
-            <div class="field">
-              <label for="admParent">Parent / Guardian Name *</label>
-              <input type="text" id="admParent" required placeholder="e.g. Rajesh Sharma">
-            </div>
-          </div>
-          <div class="grid-2" style="gap:14px;">
-            <div class="field">
-              <label for="admPhone">10-Digit Mobile Number *</label>
-              <input type="tel" id="admPhone" pattern="[0-9]{10}" required placeholder="98XXXXXXXX">
-            </div>
-            <div class="field">
-              <label for="admGrade">Applying For Class *</label>
-              <select id="admGrade" required>
-                <option value="">Select Class</option>
-                <option value="Nursery">Nursery / Pre-School</option>
-                <option value="Class 1">Class 1</option>
-                <option value="Class 2-5">Class 2 – 5</option>
-                <option value="Class 6-8">Class 6 – 8</option>
-                <option value="Class 9-10">Class 9 – 10</option>
-                <option value="Class 11 Science">Class 11 (Science)</option>
-                <option value="Class 11 Commerce">Class 11 (Commerce)</option>
-              </select>
-            </div>
-          </div>
-          <div class="field">
-            <label for="admEmail">Email Address (Optional)</label>
-            <input type="email" id="admEmail" placeholder="parent@example.com">
-          </div>
-          <div class="privacy-note">
-            🔒 <strong>Privacy Notice:</strong> Details are stored securely for admission follow-up only, retained up to 30 days, and never shared with third parties.
-          </div>
-          <button type="submit" id="admSubmitBtn" class="btn btn-primary" style="width:100%; padding:13px;">Submit Admission Enquiry</button>
-        </form>
-      </div>
-    </div>
-  </section>
-
-  <!-- 7. CONTACT & FOOTER -->
-  <footer id="contact">
-    <div class="container">
-      <div class="footer-grid">
-        <div>
-          <h4>Bal Bharati Public School, Gadarwara</h4>
-          <p style="font-size:0.86rem;">NTPC Township, Gadarwara, District Narsinghpur, Madhya Pradesh. Managed by Child Education Society, New Delhi.</p>
-        </div>
-        <div>
-          <h4>Visiting Hours</h4>
-          <ul>
-            <li>Admin Desk: 07:45 AM – 02:00 PM</li>
-            <li>Principal: 10:00 AM – 11:30 AM</li>
-            <li>Closed: Sun, 2nd &amp; 4th Sat</li>
-          </ul>
-        </div>
-        <div>
-          <h4>Pages</h4>
-          <ul>
-            <li><a href="#top">Home</a></li>
-            <li><a href="#helpdesk">AI Helpdesk</a></li>
-            <li><a href="#admissions">Admission Enquiry</a></li>
-            <li><a href="feedback.html">Public Feedback</a></li>
-          </ul>
-        </div>
-      </div>
-      <div class="footer-bottom">
-        <span>© 2026 Bal Bharati Public School, Gadarwara</span>
-        <span>Principal: Dr. Anurag Pandey • AI Mentor: Junaid Ahmed</span>
-      </div>
-    </div>
-  </footer>
+  </main>
 
   <script>
-    const WORKER_ENDPOINT = "https://bbps-ai.nikhilpatel6105.workers.dev";
-    let currentLang = "en";
-    let autoSpeak = true;
-    let chatHistory = [];
-    let recognition = null;
+    const logs = JSON.parse(localStorage.getItem("bbps_query_logs") || "[]");
+    const fb = JSON.parse(localStorage.getItem("bbps_feedback_logs") || "[]");
 
-    const I18N = {
-      en: {
-        heroTitle: "Official AI Academic Counselor for BBPS Gadarwara",
-        heroSub: "Instant, verified guidance on CBSE admissions, Senior Secondary streams, Atal Tinkering Lab, and student support—in English and Hindi.",
-        welcome: "Namaste! Welcome to **Bal Bharati Public School, Gadarwara**. Ask me about admissions 2026–27, ATL robotics, CBSE streams, or subject support—in English or Hindi.",
-        prompts: ["Why Choose BBPS Gadarwara?", "Principal & Office Timings", "Atal Tinkering Lab (ATL)", "Math Remedial Support", "Admissions 2026–27"]
+    document.getElementById("kQueries").textContent = logs.length;
+    document.getElementById("kFb").textContent = fb.length;
+    document.getElementById("kAvg").textContent = fb.length
+      ? "★ " + (fb.reduce((s, x) => s + Number(x.rating || 0), 0) / fb.length).toFixed(1)
+      : "—";
+
+    // What People Search Graph (Top 6 Queries)
+    const topicCounts = {};
+    logs.forEach((l) => {
+      const label = l.question.length > 28 ? l.question.slice(0, 28) + "…" : l.question;
+      topicCounts[label] = (topicCounts[label] || 0) + 1;
+    });
+    const topSearches = Object.entries(topicCounts).sort((a, b) => b[1] - a[1]).slice(0, 6);
+
+    new Chart(document.getElementById("searchChart"), {
+      type: "bar",
+      data: {
+        labels: topSearches.length ? topSearches.map((x) => x[0]) : ["No searches yet"],
+        datasets: [{ label: "Times Searched", data: topSearches.length ? topSearches.map((x) => x[1]) : [0], backgroundColor: "#2563EB", borderRadius: 6 }]
       },
-      hi: {
-        heroTitle: "बीबीपीएस गाडरवारा का आधिकारिक AI अकादमिक काउंसलर",
-        heroSub: "सीबीएसई प्रवेश, विषय चयन, अटल टिंकरिंग लैब और पढ़ाई में सहायता की सटीक जानकारी—हिंदी या अंग्रेज़ी में।",
-        welcome: "नमस्ते! **बाल भारती पब्लिक स्कूल, गाडरवारा** में आपका स्वागत है। आप प्रवेश 2026–27, अटल टिंकरिंग लैब या पढ़ाई से जुड़ा कोई भी प्रश्न पूछ सकते हैं।",
-        prompts: ["बीबीपीएस गाडरवारा क्यों चुनें?", "प्रिंसिपल से मिलने का समय", "अटल टिंकरिंग लैब (ATL)", "गणित में कमजोर छात्र की मदद", "प्रवेश 2026–27 की उम्र सीमा"]
-      }
-    };
+      options: { responsive: true, plugins: { legend: { display: false } } }
+    });
 
-    const LOCAL_INDEX = {
-      "why choose bbps gadarwara?": {
-        cat: "About School",
-        source: "BBPS Handbook",
-        reply: "**Why Choose BBPS Gadarwara?**\n• Managed by Child Education Society, New Delhi.\n• Consistent **100% CBSE pass record** in Class 10 & 12.\n• NITI Aayog **Atal Tinkering Lab (ATL)** for Robotics & 3D Printing.\n• CCTV-secured NTPC township campus with zero-period remedial care."
+    // Feedback Category Graph
+    const catCounts = {};
+    fb.forEach((f) => { catCounts[f.category] = (catCounts[f.category] || 0) + 1; });
+
+    new Chart(document.getElementById("fbChart"), {
+      type: "doughnut",
+      data: {
+        labels: Object.keys(catCounts).length ? Object.keys(catCounts) : ["No feedback yet"],
+        datasets: [{ data: Object.values(catCounts).length ? Object.values(catCounts) : [1], backgroundColor: ["#2563EB", "#102A56", "#38BDF8", "#F59E0B"] }]
       },
-      "principal & office timings": {
-        cat: "Administration",
-        source: "Admin Protocol",
-        reply: "**Principal & Office Timings**\n• **Principal:** Dr. Anurag Pandey (10:00 AM – 11:30 AM, working days)\n• **Admin Desk:** 07:45 AM – 02:00 PM (Mon–Sat; 2nd & 4th Sat closed)."
-      },
-      "atal tinkering lab (atl)": {
-        cat: "Facilities",
-        source: "ATL Lab",
-        reply: "**Atal Tinkering Lab (ATL)**\n• NITI Aayog innovation lab with 3D Printers, Arduino/Raspberry Pi robotics, and IoT sensors for Class 6 onwards."
-      }
-    };
+      options: { responsive: true, plugins: { legend: { position: "bottom" } } }
+    });
 
-    function init() {
-      const t = localStorage.getItem("bbps_theme") || "light";
-      document.documentElement.setAttribute("data-theme", t);
-      document.getElementById("themeToggle").innerText = t === "dark" ? "☀️" : "🌙";
-      renderPrompts();
-      loadChat();
-    }
+    document.getElementById("qBody").innerHTML = logs.length
+      ? logs.slice(0, 20).map((l) => `<tr><td>${l.time}</td><td>"${l.question}"</td><td>${l.enginePath}</td></tr>`).join("")
+      : `<tr><td colspan="3" style="text-align:center; color:var(--muted);">No searches logged yet.</td></tr>`;
 
-    function toggleTheme() {
-      const next = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
-      document.documentElement.setAttribute("data-theme", next);
-      localStorage.setItem("bbps_theme", next);
-      document.getElementById("themeToggle").innerText = next === "dark" ? "☀️" : "🌙";
-    }
-
-    function toggleLanguage() {
-      currentLang = currentLang === "en" ? "hi" : "en";
-      document.getElementById("langToggle").innerText = currentLang === "en" ? "हिंदी" : "EN";
-      document.querySelectorAll("[data-i18n]").forEach((el) => {
-        const k = el.getAttribute("data-i18n");
-        if (I18N[currentLang][k]) el.textContent = I18N[currentLang][k];
-      });
-      renderPrompts();
-    }
-
-    function renderPrompts() {
-      document.getElementById("promptsStrip").innerHTML = I18N[currentLang].prompts
-        .map((p) => `<button class="prompt-chip" onclick="sendPrompt('${p.replace(/'/g, "\\'")}')">${p}</button>`)
-        .join("");
-    }
-
-    function toggleAutoSpeak() {
-      autoSpeak = !autoSpeak;
-      document.getElementById("autoSpeakBtn").innerText = autoSpeak ? "🔊 Voice: ON" : "🔇 Voice: OFF";
-      if (!autoSpeak && "speechSynthesis" in window) window.speechSynthesis.cancel();
-    }
-
-    function speakText(text) {
-      if (!("speechSynthesis" in window)) return;
-      window.speechSynthesis.cancel();
-      const clean = text.replace(/[*#_•]/g, "");
-      const utt = new SpeechSynthesisUtterance(clean);
-      utt.lang = (/[\u0900-\u097F]/.test(clean) || currentLang === "hi") ? "hi-IN" : "en-IN";
-      window.speechSynthesis.speak(utt);
-    }
-
-    function startVoiceInput() {
-      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-      if (!SR) return alert("Voice input requires Chrome or Edge.");
-      const mic = document.getElementById("micBtn");
-      if (recognition) return recognition.stop();
-      recognition = new SR();
-      recognition.lang = currentLang === "hi" ? "hi-IN" : "en-IN";
-      recognition.onstart = () => mic.classList.add("listening");
-      recognition.onresult = (e) => {
-        document.getElementById("chatInput").value = e.results[0][0].transcript;
-        sendMessage();
-      };
-      recognition.onend = () => { mic.classList.remove("listening"); recognition = null; };
-      recognition.start();
-    }
-
-    function formatMd(text) {
-      return text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
-        .replace(/\*\*(.*?)\*\*/g, "<strong>$1</strong>")
-        .replace(/\n[•*-]\s?/g, "<br>• ")
-        .replace(/\n/g, "<br>");
-    }
-
-    function loadChat() {
-      try { chatHistory = JSON.parse(localStorage.getItem("bbps_chat_history")) || []; }
-      catch { chatHistory = []; }
-      const box = document.getElementById("chatMessages");
-      box.innerHTML = "";
-      appendBot(I18N[currentLang].welcome, "BBPS Portal", false);
-      chatHistory.forEach((m) => {
-        if (m.role === "user") appendUser(m.content);
-        else appendBot(m.content, m.source || "BBPS AI", false);
-      });
-    }
-
-    function clearConversation() {
-      chatHistory = [];
-      localStorage.removeItem("bbps_chat_history");
-      if ("speechSynthesis" in window) window.speechSynthesis.cancel();
-      loadChat();
-    }
-
-    function appendUser(text) {
-      const box = document.getElementById("chatMessages");
-      const d = document.createElement("div");
-      d.className = "msg user";
-      d.textContent = text;
-      box.appendChild(d);
-      box.scrollTop = box.scrollHeight;
-    }
-
-    function appendBot(text, sourceLabel, showFeedback = true) {
-      const box = document.getElementById("chatMessages");
-      const d = document.createElement("div");
-      d.className = "msg bot";
-      const respId = "RESP-" + Date.now().toString(36).toUpperCase();
-      const raw = encodeURIComponent(text);
-
-      d.innerHTML = `
-        <div>${formatMd(text)}</div>
-        <div class="msg-meta">
-          <span class="source-pill">📚 ${sourceLabel}</span>
-          <div class="msg-actions" id="act-${respId}">
-            <button class="mini-btn" onclick="speakText(decodeURIComponent('${raw}'))" title="Listen">🔊</button>
-            <button class="mini-btn" onclick="copyText(this, decodeURIComponent('${raw}'))">📋 Copy</button>
-            ${showFeedback ? `
-              <button class="mini-btn" onclick="rateBotPositive('${respId}')" title="Helpful">👍</button>
-              <button class="mini-btn" onclick="openDownReason('${respId}')" title="Not helpful">👎</button>
-            ` : ""}
-          </div>
-        </div>
-        <div id="reason-${respId}"></div>
-      `;
-      box.appendChild(d);
-      box.scrollTop = box.scrollHeight;
-    }
-
-    function copyText(btn, text) {
-      navigator.clipboard.writeText(text.replace(/[*#]/g, ""));
-      btn.textContent = "✓ Copied";
-      setTimeout(() => (btn.textContent = "📋 Copy"), 1400);
-    }
-
-    // --- CHATBOT FEEDBACK (Linked to responseId, no personal info) ---
-    async function rateBotPositive(respId) {
-      const act = document.getElementById(`act-${respId}`);
-      if (act) act.innerHTML = `<span style="color:var(--success); font-weight:600;">✓ Thanks for your feedback!</span>`;
-      await postChatFeedback({ responseId: respId, rating: 5, experience: "Excellent", reason: "Helpful response" });
-    }
-
-    function openDownReason(respId) {
-      const slot = document.getElementById(`reason-${respId}`);
-      if (!slot) return;
-      slot.innerHTML = `
-        <div class="reason-box">
-          <strong>What could be better? (Optional)</strong>
-          <div class="reason-chips" id="chips-${respId}">
-            <button type="button" class="reason-chip" onclick="pickReason('${respId}', 'Incomplete answer', this)">Incomplete answer</button>
-            <button type="button" class="reason-chip" onclick="pickReason('${respId}', 'Inaccurate info', this)">Inaccurate info</button>
-            <button type="button" class="reason-chip" onclick="pickReason('${respId}', 'Too slow', this)">Too slow</button>
-            <button type="button" class="reason-chip" onclick="pickReason('${respId}', 'Wrong language', this)">Wrong language</button>
-          </div>
-          <input type="text" id="note-${respId}" placeholder="Optional short note..." style="width:100%; padding:7px 10px; border-radius:8px; border:1px solid var(--border); font-size:0.8rem; margin-bottom:8px;">
-          <div style="display:flex; gap:6px; justify-content:flex-end;">
-            <button type="button" class="mini-btn" onclick="submitDownReason('${respId}', true)">Skip</button>
-            <button type="button" class="btn btn-primary" style="padding:5px 12px; font-size:0.76rem;" onclick="submitDownReason('${respId}', false)">Send Feedback</button>
-          </div>
-        </div>
-      `;
-    }
-
-    const selectedReasons = {};
-    function pickReason(respId, val, btn) {
-      selectedReasons[respId] = val;
-      document.querySelectorAll(`#chips-${respId} .reason-chip`).forEach((b) => b.classList.remove("selected"));
-      btn.classList.add("selected");
-    }
-
-    async function submitDownReason(respId, skipped) {
-      const reason = skipped ? "Thumbs down (no reason)" : (selectedReasons[respId] || "Needs improvement");
-      const note = skipped ? "" : (document.getElementById(`note-${respId}`)?.value.trim() || "");
-      const act = document.getElementById(`act-${respId}`);
-      const slot = document.getElementById(`reason-${respId}`);
-      if (slot) slot.innerHTML = "";
-      if (act) act.innerHTML = `<span style="color:var(--muted); font-weight:600;">✓ Feedback noted</span>`;
-      await postChatFeedback({ responseId: respId, rating: 1, experience: "Poor", reason, comment: note });
-    }
-
-    async function postChatFeedback({ responseId, rating, experience, reason, comment = "" }) {
-      try {
-        await fetch(`${WORKER_ENDPOINT}/api/reviews`, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            source: "chatbot",
-            category: "AI Helpdesk",
-            rating,
-            experience,
-            reason,
-            comment,
-            anonymous: true,
-            responseId
-          })
-        });
-      } catch {}
-    }
-
-    function logTelemetry(question, category, enginePath) {
-      const logs = JSON.parse(localStorage.getItem("bbps_query_logs") || "[]");
-      const now = new Date();
-      logs.unshift({
-        time: now.toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit", hour12: true }),
-        hour: now.getHours(),
-        question,
-        category,
-        enginePath
-      });
-      if (logs.length > 200) logs.pop();
-      localStorage.setItem("bbps_query_logs", JSON.stringify(logs));
-    }
-
-    function sendPrompt(text) {
-      document.getElementById("chatInput").value = text;
-      sendMessage();
-    }
-
-    async function sendMessage() {
-      const input = document.getElementById("chatInput");
-      const text = input.value.trim();
-      if (!text) return;
-
-      appendUser(text);
-      input.value = "";
-
-      const hit = LOCAL_INDEX[text.toLowerCase()];
-      if (hit) {
-        appendBot(hit.reply, `${hit.source} • Fast-Action`);
-        chatHistory.push({ role: "user", content: text }, { role: "assistant", content: hit.reply, source: hit.source });
-        localStorage.setItem("bbps_chat_history", JSON.stringify(chatHistory.slice(-20)));
-        logTelemetry(text, hit.cat, "Fast-Action Module");
-        if (autoSpeak) speakText(hit.reply);
-        return;
-      }
-
-      const btn = document.getElementById("sendBtn");
-      btn.disabled = true;
-      const box = document.getElementById("chatMessages");
-      const typ = document.createElement("div");
-      typ.className = "msg bot";
-      typ.id = "typingDot";
-      typ.innerHTML = `<div class="typing-dots"><span></span><span></span><span></span></div>`;
-      box.appendChild(typ);
-      box.scrollTop = box.scrollHeight;
-
-      try {
-        const res = await fetch(`${WORKER_ENDPOINT}/api/chat`, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ messages: [...chatHistory.slice(-6), { role: "user", content: text }] })
-        });
-        const data = await res.json();
-        document.getElementById("typingDot")?.remove();
-
-        if (res.ok && data.reply) {
-          const eng = data.modelUsed || "Gemini AI Proxy";
-          appendBot(data.reply, eng);
-          chatHistory.push({ role: "user", content: text }, { role: "assistant", content: data.reply, source: eng });
-          localStorage.setItem("bbps_chat_history", JSON.stringify(chatHistory.slice(-20)));
-          logTelemetry(text, "LLM Reasoning", eng);
-          if (autoSpeak) speakText(data.reply);
-        } else {
-          appendBot("AI counselor is temporarily busy. Please contact the BBPS Admin Desk (07:45 AM – 02:00 PM).", "Fallback", false);
-          logTelemetry(text, "System Exception", data.error || "API Error");
-        }
-      } catch (err) {
-        document.getElementById("typingDot")?.remove();
-        appendBot("Network error. Please check your connection or contact the BBPS Admin Desk.", "Offline", false);
-        logTelemetry(text, "System Exception", err.message || "Network Error");
-      } finally {
-        btn.disabled = false;
-      }
-    }
-
-    async function handleAdmissionSubmit(e) {
-      e.preventDefault();
-      const btn = document.getElementById("admSubmitBtn");
-      btn.disabled = true;
-      btn.textContent = "Submitting...";
-      try {
-        const res = await fetch(`${WORKER_ENDPOINT}/api/admissions`, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            studentName: document.getElementById("admStudent").value.trim(),
-            parentName: document.getElementById("admParent").value.trim(),
-            phone: document.getElementById("admPhone").value.trim(),
-            grade: document.getElementById("admGrade").value,
-            email: document.getElementById("admEmail").value.trim()
-          })
-        });
-        const data = await res.json();
-        if (res.ok) {
-          const c = Number(localStorage.getItem("bbps_admission_leads") || 0) + 1;
-          localStorage.setItem("bbps_admission_leads", c);
-          alert(`Enquiry submitted! Reference ID: ${data.referenceId}`);
-          document.getElementById("admissionForm").reset();
-        } else {
-          alert(data.error || "Submission failed.");
-        }
-      } catch {
-        alert("Network error. Please try again.");
-      } finally {
-        btn.disabled = false;
-        btn.textContent = "Submit Admission Enquiry";
-      }
-    }
-
-    init();
+    document.getElementById("fBody").innerHTML = fb.length
+      ? fb.slice(0, 20).map((f) => `<tr><td>${f.time}</td><td>${f.category}</td><td style="color:#D97706;">${"★".repeat(f.rating)}${"☆".repeat(5 - f.rating)}</td><td>${f.comment}</td></tr>`).join("")
+      : `<tr><td colspan="4" style="text-align:center; color:var(--muted);">No feedback submitted yet.</td></tr>`;
   </script>
 </body>
 </html>
