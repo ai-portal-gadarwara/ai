@@ -1,1463 +1,996 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Bal Bharati Public School, Gadarwara | Official AI Enterprise Platform</title>
-
-  <!-- Typography -->
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&family=Plus+Jakarta+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,400&family=JetBrains+Mono:wght@400;600;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
-
-  <!-- Core Script Dependencies -->
-  <script src="https://cdn.tailwindcss.com"></script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BBPS Gadarwara — AI Helpdesk & Telemetry Portal</title>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/fuse.js@7.0.0/dist/fuse.basic.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.2/dist/confetti.browser.min.js"></script>
-
-  <script>
-    tailwind.config = {
-      darkMode: 'class',
-      theme: {
-        extend: {
-          fontFamily: {
-            sans: ['"Plus Jakarta Sans"', 'sans-serif'],
-            display: ['"Outfit"', 'sans-serif'],
-            mono: ['"JetBrains Mono"', 'monospace'],
-          },
-          colors: {
-            bbps: {
-              50: '#eff6ff',
-              100: '#dbeafe',
-              200: '#bfdbfe',
-              300: '#93c5fd',
-              400: '#60a5fa',
-              500: '#3b82f6',
-              600: '#2563eb',
-              700: '#1d4ed8',
-              800: '#1e40af',
-              900: '#1e3a8a',
-              950: '#07162c',
-            },
-            accent: {
-              emerald: '#10b981',
-              cyan: '#06b6d4',
-              amber: '#f59e0b',
-              violet: '#8b5cf6',
-              rose: '#f43f5e'
-            }
-          },
-          boxShadow: {
-            'glow-cyan': '0 0 35px -5px rgba(6, 182, 212, 0.45)',
-            'glow-blue': '0 0 35px -5px rgba(37, 99, 235, 0.45)',
-            'glow-purple': '0 0 35px -5px rgba(139, 92, 246, 0.45)',
-            'glass': '0 20px 40px -15px rgba(0, 0, 0, 0.6)',
-          }
-        }
-      }
-    };
-  </script>
-
   <style>
-    #aurora-canvas {
-      position: fixed;
-      top: 0;
-      left: 0;
-      width: 100vw;
-      height: 100vh;
-      pointer-events: none;
-      z-index: 0;
-      opacity: 0.75;
+    :root {
+      --navy: #0f2d4a;
+      --blue: #0284c7;
+      --blue-light: #e0f2fe;
+      --bg-card: rgba(255, 255, 255, 0.96);
+      --border: #e2e8f0;
+      --text: #1e293b;
+      --muted: #64748b;
+      --green: #15803d;
+      --red: #b91c1c;
     }
+
+    * { box-sizing: border-box; }
 
     body {
-      background-color: #030712;
+      margin: 0;
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background: linear-gradient(135deg, #0f2d4a, #0369a1, #0f172a);
+      background-size: 400% 400%;
+      animation: aurora 16s ease infinite;
       min-height: 100vh;
-      color: #f8fafc;
-      font-feature-settings: "cv02", "cv03", "cv04", "cv11";
-      overflow-x: hidden;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 12px;
+      color: var(--text);
     }
 
-    .glass-card {
-      background: rgba(15, 23, 42, 0.82);
-      backdrop-filter: blur(28px);
-      -webkit-backdrop-filter: blur(28px);
-      border: 1px solid rgba(255, 255, 255, 0.09);
-      box-shadow: 0 20px 50px -12px rgba(0, 0, 0, 0.55);
+    @keyframes aurora {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
     }
 
-    .glass-header {
-      background: rgba(3, 7, 18, 0.86);
-      backdrop-filter: blur(24px);
-      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
-    }
-
-    .styled-scroll::-webkit-scrollbar { width: 5px; height: 5px; }
-    .styled-scroll::-webkit-scrollbar-track { background: transparent; }
-    .styled-scroll::-webkit-scrollbar-thumb {
-      background: rgba(148, 163, 184, 0.28);
-      border-radius: 9999px;
-    }
-    .styled-scroll::-webkit-scrollbar-thumb:hover { background: rgba(148, 163, 184, 0.55); }
-    .no-scrollbar::-webkit-scrollbar { display: none; }
-    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
-
-    @keyframes soundwaveAnim {
-      0%, 100% { height: 4px; }
-      50% { height: 22px; }
-    }
-    .wave-bar {
-      width: 3.5px;
-      height: 4px;
-      background: linear-gradient(to top, #2563eb, #06b6d4);
-      border-radius: 999px;
-      transition: height 0.15s ease;
-    }
-    .speaking-active .wave-bar:nth-child(1) { animation: soundwaveAnim 0.55s infinite 0.1s; }
-    .speaking-active .wave-bar:nth-child(2) { animation: soundwaveAnim 0.55s infinite 0.28s; }
-    .speaking-active .wave-bar:nth-child(3) { animation: soundwaveAnim 0.55s infinite 0.42s; }
-    .speaking-active .wave-bar:nth-child(4) { animation: soundwaveAnim 0.55s infinite 0.18s; }
-
-    @keyframes shimmerSwipe {
-      0% { transform: translateX(-100%); }
-      100% { transform: translateX(100%); }
-    }
-    .shimmer-active {
-      position: relative;
+    .app-shell {
+      background: var(--bg-card);
+      backdrop-filter: blur(12px);
+      border-radius: 14px;
+      box-shadow: 0 12px 36px rgba(0, 0, 0, 0.28);
+      width: 100%;
+      max-width: 1050px;
+      height: calc(100vh - 24px);
+      display: flex;
+      flex-direction: column;
       overflow: hidden;
     }
-    .shimmer-active::after {
-      position: absolute;
-      top: 0; right: 0; bottom: 0; left: 0;
-      transform: translateX(-100%);
-      background-image: linear-gradient(
-        90deg,
-        rgba(255, 255, 255, 0) 0,
-        rgba(255, 255, 255, 0.08) 20%,
-        rgba(255, 255, 255, 0.25) 60%,
-        rgba(255, 255, 255, 0)
-      );
-      animation: shimmerSwipe 1.8s infinite;
-      content: '';
+
+    /* Header */
+    .header {
+      background: var(--navy);
+      color: #fff;
+      padding: 14px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+    .brand h1 { margin: 0; font-size: 1.15rem; letter-spacing: 0.2px; }
+    .brand small { color: #bae6fd; font-size: 0.78rem; }
+
+    .header-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .btn {
+      border: none;
+      padding: 8px 14px;
+      border-radius: 7px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 0.84rem;
+      transition: opacity 0.2s, transform 0.1s;
+    }
+    .btn:active { transform: scale(0.97); }
+    .btn-primary { background: var(--blue); color: #fff; }
+    .btn-amber { background: #f59e0b; color: #1e293b; }
+    .btn-outline { background: rgba(255,255,255,0.14); color: #fff; border: 1px solid rgba(255,255,255,0.28); }
+    .btn-outline.active { background: #fff; color: var(--navy); }
+    .btn-danger { background: #fee2e2; color: var(--red); border: 1px solid #fecaca; }
+    .btn-subtle { background: #f1f5f9; color: var(--text); border: 1px solid var(--border); }
+
+    /* Views */
+    .view-section {
+      display: none;
+      flex: 1;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .view-section.active { display: flex; }
+
+    /* Quick Pills */
+    .pills-bar {
+      display: flex;
+      gap: 8px;
+      padding: 10px 18px;
+      background: #f8fafc;
+      overflow-x: auto;
+      white-space: nowrap;
+      border-bottom: 1px solid var(--border);
+    }
+    .pills-bar::-webkit-scrollbar { height: 0; }
+    .pill {
+      background: var(--blue-light);
+      color: #0369a1;
+      border: 1px solid #bae6fd;
+      padding: 7px 14px;
+      border-radius: 20px;
+      font-size: 0.83rem;
+      font-weight: 500;
+      cursor: pointer;
+    }
+    .pill:hover { background: #bae6fd; }
+
+    /* Chat Area */
+    .chat-box {
+      flex: 1;
+      padding: 18px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      background: #f1f5f9;
+    }
+    .message {
+      max-width: 82%;
+      padding: 12px 16px;
+      border-radius: 10px;
+      line-height: 1.52;
+      font-size: 0.93rem;
+      word-wrap: break-word;
+    }
+    .message.user {
+      background: var(--blue);
+      color: #fff;
+      align-self: flex-end;
+      border-bottom-right-radius: 2px;
+    }
+    .message.bot {
+      background: #fff;
+      color: var(--text);
+      align-self: flex-start;
+      border: 1px solid var(--border);
+      border-bottom-left-radius: 2px;
+    }
+    .engine-tag {
+      display: inline-block;
+      margin-top: 6px;
+      font-size: 0.72rem;
+      color: var(--muted);
+      background: #f8fafc;
+      padding: 2px 7px;
+      border-radius: 4px;
+      border: 1px solid var(--border);
+    }
+    .review-bar {
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px dashed var(--border);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+    .review-btn {
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-radius: 5px;
+      padding: 3px 9px;
+      cursor: pointer;
+      font-size: 0.8rem;
+    }
+    .review-btn:hover { background: #e2e8f0; }
+
+    /* Input Area */
+    .input-area {
+      display: flex;
+      padding: 12px 16px;
+      background: #fff;
+      border-top: 1px solid var(--border);
+      gap: 8px;
+      align-items: center;
+    }
+    .input-area input {
+      flex: 1;
+      padding: 11px 14px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      font-size: 0.95rem;
+      outline: none;
+    }
+    .input-area input:focus { border-color: var(--blue); }
+
+    /* Analytics Dashboard */
+    .analytics-scroll {
+      flex: 1;
+      overflow-y: auto;
+      padding: 20px;
+      background: #f8fafc;
+    }
+    .dash-top {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+    .dash-top h2 { margin: 0; font-size: 1.25rem; color: var(--navy); }
+    .dash-top p { margin: 2px 0 0 0; font-size: 0.84rem; color: var(--muted); }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+    .kpi-card {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-top: 3px solid var(--blue);
+      border-radius: 10px;
+      padding: 14px;
+    }
+    .kpi-label { font-size: 0.78rem; color: var(--muted); font-weight: 600; text-transform: uppercase; }
+    .kpi-value { font-size: 1.65rem; font-weight: 800; color: var(--navy); margin: 4px 0; }
+    .kpi-sub { font-size: 0.76rem; color: var(--green); }
+
+    .charts-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+    .chart-card {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+    }
+    .chart-card h3 { margin: 0 0 4px 0; font-size: 0.95rem; color: var(--navy); }
+    .chart-card small { display: block; color: var(--muted); font-size: 0.76rem; margin-bottom: 10px; }
+
+    .table-card {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+      margin-bottom: 16px;
+      overflow-x: auto;
+    }
+    .table-card h3 { margin: 0 0 10px 0; font-size: 0.98rem; color: var(--navy); }
+    table { width: 100%; border-collapse: collapse; font-size: 0.84rem; }
+    th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--border); }
+    th { background: #f1f5f9; color: var(--navy); font-weight: 600; }
+    .tag {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 12px;
+      font-size: 0.75rem;
+      font-weight: 600;
+    }
+    .tag-fast { background: #dcfce7; color: #166534; }
+    .tag-llm { background: #e0f2fe; color: #0369a1; }
+    .tag-err { background: #fee2e2; color: #991b1b; }
+
+    /* Footer */
+    .footer-note {
+      font-size: 0.74rem;
+      color: var(--muted);
+      text-align: center;
+      padding: 6px 12px;
+      background: #f8fafc;
+      border-top: 1px solid var(--border);
     }
 
-    @keyframes floatingMotion {
-      0%, 100% { transform: translateY(0px); }
-      50% { transform: translateY(-7px); }
+    /* Modals */
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.65);
+      z-index: 9999;
+      justify-content: center;
+      align-items: center;
+      padding: 15px;
     }
-    .float-badge { animation: floatingMotion 5.5s ease-in-out infinite; }
+    .modal-box {
+      background: #fff;
+      border-radius: 12px;
+      max-width: 460px;
+      width: 100%;
+      padding: 22px;
+      box-shadow: 0 16px 40px rgba(0,0,0,0.25);
+    }
+    .modal-box h3 { margin: 0 0 14px 0; color: var(--navy); }
+    .modal-box label { display: block; font-size: 0.82rem; font-weight: 600; margin-bottom: 4px; }
+    .modal-box input, .modal-box select, .modal-box textarea {
+      width: 100%;
+      padding: 9px;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      margin-bottom: 12px;
+      font-family: inherit;
+      font-size: 0.9rem;
+    }
+    .star-row {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 12px;
+      font-size: 1.6rem;
+      cursor: pointer;
+      user-select: none;
+    }
+    .star { color: #cbd5e1; transition: color 0.15s; }
+    .star.selected { color: #f59e0b; }
   </style>
 </head>
-<body class="selection:bg-cyan-500 selection:text-slate-950 flex flex-col justify-between">
+<body>
 
-  <canvas id="aurora-canvas"></canvas>
-
-  <div class="relative z-10 flex flex-col min-h-screen justify-between">
-
-    <!-- HEADER -->
-    <header class="glass-header sticky top-0 z-50 transition-all duration-300">
-      <div class="max-w-7xl mx-auto px-4 sm:px-6 h-20 flex items-center justify-between gap-4">
-        
-        <div class="flex items-center gap-3.5 cursor-pointer" onclick="switchMainTab('chat')">
-          <div class="relative w-12 h-12 rounded-2xl bg-gradient-to-tr from-bbps-700 via-indigo-600 to-accent-cyan p-0.5 shadow-glow-blue shrink-0">
-            <div class="w-full h-full bg-slate-950 rounded-[14px] flex items-center justify-center text-white font-display font-black text-xl">
-              BB
-            </div>
-            <span class="absolute -bottom-1 -right-1 w-4 h-4 bg-emerald-500 border-2 border-slate-950 rounded-full" title="Reasoning Engine Online"></span>
-          </div>
-          <div>
-            <div class="flex items-center gap-2">
-              <h1 class="font-display font-extrabold text-white text-base sm:text-lg tracking-tight leading-tight">
-                Bal Bharati Public School
-              </h1>
-              <span class="hidden md:inline-flex items-center gap-1 text-[10px] font-mono font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-bbps-950 text-cyan-300 border border-cyan-500/40">
-                CBSE 100% Pass
-              </span>
-            </div>
-            <p class="text-xs text-slate-400 font-medium">NTPC Township, Gadarwara • Child Education Society, New Delhi</p>
-          </div>
-        </div>
-
-        <div class="flex items-center gap-2.5">
-          <button id="tab-btn-chat" onclick="switchMainTab('chat')" class="px-4 py-2.5 rounded-xl text-xs font-bold transition flex items-center gap-2 bg-gradient-to-r from-bbps-600 to-indigo-600 text-white shadow-glow-blue">
-            <i class="fa-solid fa-comments"></i>
-            <span>Helpdesk AI</span>
-          </button>
-
-          <button id="tab-btn-analytics" onclick="switchMainTab('analytics')" class="px-4 py-2.5 rounded-xl text-xs font-bold transition flex items-center gap-2 bg-slate-900/90 hover:bg-slate-800 text-slate-300 border border-slate-800 shadow-sm">
-            <i class="fa-solid fa-chart-line"></i>
-            <span class="hidden sm:inline">Visitor Graphs</span>
-            <span id="header-log-badge" class="bg-bbps-600 text-white text-[10px] px-2 py-0.5 rounded-full font-mono font-bold ml-1">0</span>
-          </button>
-
-          <button id="tab-btn-directory" onclick="switchMainTab('directory')" class="hidden lg:flex px-4 py-2.5 rounded-xl text-xs font-bold transition items-center gap-2 bg-slate-900/90 hover:bg-slate-800 text-slate-300 border border-slate-800 shadow-sm">
-            <i class="fa-solid fa-book-open"></i>
-            <span>32+ Topics</span>
-          </button>
-
-          <div class="h-6 w-px bg-slate-800 hidden sm:block"></div>
-
-          <div id="voice-wave-container" class="hidden xl:flex items-center gap-1 px-3 py-2 rounded-full bg-slate-900 border border-slate-800">
-            <div class="wave-bar"></div>
-            <div class="wave-bar"></div>
-            <div class="wave-bar"></div>
-            <div class="wave-bar"></div>
-          </div>
-
-          <select id="voice-select" onchange="updateSelectedVoice()" class="hidden md:block text-xs bg-slate-900 border border-slate-800 text-slate-300 rounded-xl px-2.5 py-2 font-medium focus:outline-none focus:border-cyan-500">
-            <option value="auto">Natural Indian Accent (Auto)</option>
-          </select>
-
-          <button id="tts-toggle-btn" onclick="toggleSpeechAudio()" class="p-2.5 rounded-xl text-slate-300 hover:text-white bg-slate-900/90 hover:bg-slate-800 border border-slate-800 transition" title="Toggle AI Voice Response">
-            <i id="tts-icon" class="fa-solid fa-volume-high text-sm text-cyan-400"></i>
-          </button>
-        </div>
-
-      </div>
-    </header>
-
-    <!-- TAB 1: CHATBOT -->
-    <main id="tab-view-chat" class="max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 space-y-6">
-
-      <section class="relative overflow-hidden rounded-3xl bg-gradient-to-r from-slate-950 via-bbps-950 to-indigo-950 border border-white/10 p-6 sm:p-8 shadow-2xl">
-        <div class="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
-          
-          <div class="lg:col-span-8 space-y-3.5">
-            <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-cyan-500/10 border border-cyan-500/20 text-xs font-bold text-cyan-300">
-              <span class="w-2 h-2 rounded-full bg-cyan-400 animate-ping"></span>
-              <span>Child Education Society (CES, New Delhi) • Est. 1944</span>
-            </div>
-            
-            <h2 class="text-2xl sm:text-4xl font-display font-black text-white tracking-tight leading-tight">
-              Inspiring Excellence at <span class="text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 via-blue-300 to-indigo-300">BBPS Gadarwara</span>
-            </h2>
-
-            <p class="text-xs sm:text-sm text-slate-300 leading-relaxed max-w-2xl">
-              Equipped with NITI Aayog supported Atal Tinkering Labs, continuous 100% CBSE board results, Science and Commerce senior pathways, and student mentoring under Principal Dr. Anurag Pandey. Ask your questions below or fill the 2026–2027 admission form.
-            </p>
-
-            <div class="pt-2 flex flex-wrap gap-3">
-              <button onclick="triggerFastTopic('why_bbps')" class="bg-gradient-to-r from-cyan-400 to-bbps-500 hover:from-cyan-300 hover:to-bbps-400 text-slate-950 text-xs font-extrabold px-4 py-2.5 rounded-xl shadow-glow-cyan transition flex items-center gap-2">
-                <i class="fa-solid fa-award"></i>
-                <span>Why BBPS Stands Out</span>
-              </button>
-              <button onclick="openAdmissionModal()" class="bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-extrabold px-4 py-2.5 rounded-xl shadow-lg transition flex items-center gap-2">
-                <i class="fa-solid fa-file-pen"></i>
-                <span>Fill Admission Form</span>
-              </button>
-              <button onclick="switchMainTab('analytics')" class="bg-white/10 hover:bg-white/15 text-white border border-white/20 text-xs font-bold px-4 py-2.5 rounded-xl backdrop-blur-md transition flex items-center gap-2">
-                <i class="fa-solid fa-chart-pie"></i>
-                <span>Review Visitor Insights</span>
-              </button>
-            </div>
-          </div>
-
-          <div class="lg:col-span-4 grid grid-cols-2 gap-3">
-            <div class="glass-card p-4 rounded-2xl border border-white/10 float-badge cursor-pointer" onclick="triggerFastTopic('board_results')">
-              <span class="text-[10px] font-mono font-bold text-amber-400 uppercase">Board Record</span>
-              <div class="text-2xl font-display font-extrabold text-white mt-1">100%</div>
-              <div class="text-xs text-slate-400">Class X & XII Pass Rate</div>
-            </div>
-
-            <div class="glass-card p-4 rounded-2xl border border-white/10 float-badge cursor-pointer" onclick="triggerFastTopic('atl_innovation')">
-              <span class="text-[10px] font-mono font-bold text-cyan-400 uppercase">Innovation</span>
-              <div class="text-2xl font-display font-extrabold text-white mt-1">ATL Lab</div>
-              <div class="text-xs text-slate-400">Robotics & 3D Printing</div>
-            </div>
-
-            <div class="glass-card p-4 rounded-2xl border border-white/10 float-badge cursor-pointer" onclick="triggerFastTopic('principal_desk')">
-              <span class="text-[10px] font-mono font-bold text-blue-400 uppercase">Leadership</span>
-              <div class="text-sm font-display font-extrabold text-white mt-1">Dr. Anurag Pandey</div>
-              <div class="text-xs text-slate-400">Principal</div>
-            </div>
-
-            <div class="glass-card p-4 rounded-2xl border border-white/10 float-badge cursor-pointer" onclick="triggerFastTopic('senior_streams')">
-              <span class="text-[10px] font-mono font-bold text-emerald-400 uppercase">Pathways</span>
-              <div class="text-sm font-display font-extrabold text-white mt-1">Science & Commerce</div>
-              <div class="text-xs text-slate-400">PCM/PCB + AI & CS</div>
-            </div>
-          </div>
-
-        </div>
-      </section>
-
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-        
-        <aside class="lg:col-span-4 glass-card rounded-3xl p-5 space-y-4">
-          <div class="flex items-center justify-between border-b border-slate-800 pb-3">
-            <div class="flex items-center gap-2">
-              <span class="w-2.5 h-2.5 rounded-full bg-cyan-400"></span>
-              <h3 class="font-display font-bold text-sm text-white">Instant Knowledge Index</h3>
-            </div>
-            <span class="text-[10px] font-mono font-bold bg-bbps-950 text-cyan-300 border border-cyan-500/30 px-2 py-0.5 rounded-full">
-              Fuzzy Match
-            </span>
-          </div>
-
-          <div id="sidebar-topics" class="space-y-2 max-h-[470px] overflow-y-auto styled-scroll pr-1"></div>
-
-          <div class="p-3.5 rounded-2xl bg-gradient-to-r from-bbps-950 to-indigo-950 border border-blue-500/30 text-white flex items-center justify-between">
-            <div>
-              <div class="text-xs font-bold text-cyan-300">Custom Inquiry?</div>
-              <div class="text-[11px] text-slate-400">Type any question to activate Gemini reasoning</div>
-            </div>
-          </div>
-        </aside>
-
-        <section class="lg:col-span-8 glass-card rounded-3xl overflow-hidden flex flex-col h-[650px] border border-white/10">
-          
-          <div class="px-6 py-4 bg-slate-900/90 border-b border-slate-800 flex items-center justify-between">
-            <div class="flex items-center gap-3">
-              <div class="w-3 h-3 rounded-full bg-emerald-500 animate-pulse"></div>
-              <div>
-                <h3 class="font-display font-bold text-sm text-white">Official Institutional AI Counselor</h3>
-                <p class="text-[11px] text-slate-400 font-medium">Equipped with Gemini 1.5 Flash Deep Reasoning & RAG Context</p>
-              </div>
-            </div>
-            <div class="flex items-center gap-2">
-              <button onclick="stopSpeechAudio()" class="text-xs bg-slate-800 hover:bg-slate-700 px-3 py-1.5 rounded-xl text-slate-300 transition">
-                <i class="fa-solid fa-volume-xmark mr-1"></i> Mute
-              </button>
-              <button onclick="clearChatMessages()" class="text-xs bg-slate-800 hover:bg-slate-700 px-3 py-1.5 rounded-xl text-slate-300 transition">
-                <i class="fa-solid fa-arrows-rotate mr-1"></i> Reset
-              </button>
-            </div>
-          </div>
-
-          <div id="chat-messages" class="flex-1 p-6 overflow-y-auto styled-scroll space-y-4 bg-slate-950/40">
-            <div class="flex items-start gap-3.5">
-              <div class="w-9 h-9 rounded-2xl bg-gradient-to-tr from-bbps-700 to-cyan-500 text-white flex items-center justify-center text-xs font-bold shrink-0 shadow-glow-blue">
-                BB
-              </div>
-              <div class="bg-slate-900/90 border border-slate-800 rounded-2xl rounded-tl-sm p-4.5 max-w-2xl shadow-sm space-y-2">
-                <p class="text-sm leading-relaxed text-slate-200">
-                  Welcome to <strong>Bal Bharati Public School (BBPS), Gadarwara</strong>. As the premier CBSE institution in Narsinghpur district, our helpdesk is here to address academic, administrative, and admission queries.
-                </p>
-                <p class="text-xs text-slate-400 leading-relaxed">
-                  You can ask about our Atal Tinkering Lab, Senior Secondary Streams (Science & Commerce), Principal Dr. Anurag Pandey, or support programs for subjects like mathematics.
-                </p>
-                <div class="pt-2 border-t border-slate-800 flex items-center justify-between">
-                  <span class="text-[10px] font-mono uppercase tracking-wider text-cyan-400">Institutional Grounding: Active</span>
-                  <button onclick="speakSystemText('Welcome to Bal Bharati Public School, Gadarwara. How may I assist your educational journey today?')" class="text-slate-400 hover:text-cyan-400 text-xs transition">
-                    <i class="fa-solid fa-volume-high"></i>
-                  </button>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <div id="quick-chips" class="px-5 py-2.5 bg-slate-900/60 border-t border-slate-800/80 flex items-center gap-2 overflow-x-auto styled-scroll no-scrollbar"></div>
-
-          <form id="chat-form" onsubmit="handleUserSubmit(event)" class="p-3.5 bg-slate-900/90 border-t border-slate-800 flex items-center gap-3">
-            <button type="button" id="mic-btn" onclick="toggleVoiceRecognition()" class="p-3.5 rounded-2xl bg-slate-800 hover:bg-slate-700 text-slate-300 transition shrink-0" title="Voice Input">
-              <i id="mic-icon" class="fa-solid fa-microphone text-sm"></i>
-            </button>
-            <input 
-              type="text" 
-              id="user-input"
-              autocomplete="off"
-              placeholder="Ask: 'My child is weak in math, how does BBPS help?', 'Class 11 Science streams', 'Principal desk'..."
-              class="flex-1 bg-slate-950 border border-slate-800 text-white placeholder-slate-500 rounded-2xl py-3 px-4 text-xs sm:text-sm focus:outline-none focus:border-cyan-500 transition"
-            />
-            <button type="submit" class="bg-gradient-to-r from-bbps-600 to-cyan-600 hover:from-bbps-500 hover:to-cyan-500 text-white px-5 py-3 rounded-2xl font-bold text-xs shadow-glow-blue transition shrink-0">
-              <span>Ask AI</span>
-              <i class="fa-solid fa-arrow-up ml-1 text-[10px]"></i>
-            </button>
-          </form>
-
-        </section>
-
-      </div>
-
-    </main>
-
-    <!-- TAB 2: ANALYTICS -->
-    <main id="tab-view-analytics" class="hidden max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 space-y-6">
-      
-      <div class="glass-card rounded-3xl p-6 sm:p-8 flex flex-col md:flex-row md:items-center justify-between gap-4">
-        <div>
-          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-cyan-500/10 border border-cyan-500/20 text-cyan-300 text-xs font-bold mb-2">
-            <i class="fa-solid fa-chart-pie"></i>
-            <span>Telemetry & Query Breakdown</span>
-          </div>
-          <h2 class="text-2xl font-display font-extrabold text-white">Visitor Inquiries & Semantic Analytics</h2>
-          <p class="text-xs sm:text-sm text-slate-400 mt-1">Live tracking of parental concerns, stream preferences, and admission inquiries.</p>
-        </div>
-
-        <div class="flex flex-wrap items-center gap-2.5">
-          <button onclick="forwardAuditToEmail()" class="px-4 py-2.5 rounded-xl bg-bbps-600 hover:bg-bbps-500 text-white font-bold text-xs transition flex items-center gap-2 shadow-glow-blue">
-            <i class="fa-solid fa-envelope"></i>
-            <span>Email Report</span>
-          </button>
-          <button onclick="downloadCSVReport()" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs transition flex items-center gap-2">
-            <i class="fa-solid fa-file-csv"></i>
-            <span>Download CSV</span>
-          </button>
-          <button onclick="clearAuditData()" class="px-4 py-2.5 rounded-xl bg-red-500/20 hover:bg-red-500/30 text-red-300 border border-red-500/30 font-bold text-xs transition">
-            <i class="fa-solid fa-trash-can"></i>
-            <span>Clear Logs</span>
-          </button>
-        </div>
-      </div>
-
-      <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
-        <div class="glass-card p-5 rounded-3xl border border-white/10">
-          <span class="text-xs font-mono font-bold text-slate-400 uppercase tracking-wider">Total Questions</span>
-          <div id="stat-total" class="text-3xl font-display font-black text-white mt-1">0</div>
-          <div class="text-[11px] text-emerald-400 font-semibold mt-1">● 100% Monitored</div>
-        </div>
-
-        <div class="glass-card p-5 rounded-3xl border border-white/10">
-          <span class="text-xs font-mono font-bold text-cyan-400 uppercase tracking-wider">Deterministic Hits</span>
-          <div id="stat-fast" class="text-3xl font-display font-black text-cyan-300 mt-1">0</div>
-          <div class="text-[11px] text-slate-400 mt-1">Sub-second local index</div>
-        </div>
-
-        <div class="glass-card p-5 rounded-3xl border border-white/10">
-          <span class="text-xs font-mono font-bold text-violet-400 uppercase tracking-wider">Gemini LLM Reasoned</span>
-          <div id="stat-llm" class="text-3xl font-display font-black text-violet-300 mt-1">0</div>
-          <div class="text-[11px] text-slate-400 mt-1">Complex reasoning queries</div>
-        </div>
-
-        <div class="glass-card p-5 rounded-3xl border border-white/10">
-          <span class="text-xs font-mono font-bold text-emerald-400 uppercase tracking-wider">Admission Leads</span>
-          <div id="stat-leads" class="text-3xl font-display font-black text-emerald-300 mt-1">0</div>
-          <div class="text-[11px] text-slate-400 mt-1">Synced to Database</div>
-        </div>
-      </div>
-
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
-        
-        <div class="lg:col-span-4 glass-card p-6 rounded-3xl border border-white/10 flex flex-col justify-between">
-          <div>
-            <h3 class="font-display font-bold text-sm text-white mb-1">Category Distribution</h3>
-            <p class="text-xs text-slate-400 mb-4">Traffic classification across core domains</p>
-          </div>
-          <div class="h-60 relative flex items-center justify-center">
-            <canvas id="categoryChart"></canvas>
-          </div>
-        </div>
-
-        <div class="lg:col-span-4 glass-card p-6 rounded-3xl border border-white/10 flex flex-col justify-between">
-          <div>
-            <h3 class="font-display font-bold text-sm text-white mb-1">Top Searched School Topics</h3>
-            <p class="text-xs text-slate-400 mb-4">Most repeated queries by visitors</p>
-          </div>
-          <div class="h-60 relative flex items-center justify-center">
-            <canvas id="topicsChart"></canvas>
-          </div>
-        </div>
-
-        <div class="lg:col-span-4 glass-card p-6 rounded-3xl border border-white/10 flex flex-col justify-between">
-          <div>
-            <h3 class="font-display font-bold text-sm text-white mb-1">Hourly Activity Volume</h3>
-            <p class="text-xs text-slate-400 mb-4">Query density across time of day</p>
-          </div>
-          <div class="h-60 relative flex items-center justify-center">
-            <canvas id="activityChart"></canvas>
-          </div>
-        </div>
-
-      </div>
-
-      <div class="glass-card rounded-3xl overflow-hidden border border-white/10">
-        <div class="p-5 border-b border-slate-800 flex items-center justify-between">
-          <h3 class="font-display font-bold text-sm text-white">Live Query Stream</h3>
-          <span class="text-xs text-slate-400 font-mono">Real-Time Capture</span>
-        </div>
-        <div class="overflow-x-auto">
-          <table class="w-full text-left text-xs border-collapse">
-            <thead>
-              <tr class="bg-slate-900/80 border-b border-slate-800 text-slate-400 font-bold uppercase tracking-wider text-[10px]">
-                <th class="py-3.5 px-4">Time</th>
-                <th class="py-3.5 px-4">Visitor Question</th>
-                <th class="py-3.5 px-4">Category</th>
-                <th class="py-3.5 px-4">Engine Path</th>
-              </tr>
-            </thead>
-            <tbody id="logs-table-body" class="divide-y divide-slate-800 text-slate-300"></tbody>
-          </table>
-        </div>
-      </div>
-
-    </main>
-
-    <!-- TAB 3: DIRECTORY -->
-    <main id="tab-view-directory" class="hidden max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 space-y-6">
-      <div class="glass-card rounded-3xl p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-          <h2 class="text-2xl font-display font-extrabold text-white">Complete Institutional Knowledge Directory</h2>
-          <p class="text-xs text-slate-400 mt-1">Verified institutional data covering leadership, CBSE curricula, ATL labs, and safety norms.</p>
-        </div>
-        <button onclick="switchMainTab('chat')" class="bg-bbps-600 hover:bg-bbps-500 text-white text-xs font-bold px-4 py-2.5 rounded-xl transition shadow-glow-blue">
-          Return to Helpdesk
-        </button>
-      </div>
-
-      <div id="full-directory-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
-    </main>
-
-  </div>
-
-  <!-- ADMISSION MODAL -->
-  <div id="admission-modal" class="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-md hidden flex items-center justify-center p-4">
-    <div class="glass-card max-w-lg w-full rounded-3xl border border-white/20 overflow-hidden shadow-2xl animate-in fade-in zoom-in duration-150">
-      <div class="bg-gradient-to-r from-bbps-700 via-indigo-700 to-cyan-600 p-6 text-white flex items-center justify-between">
-        <div>
-          <h3 class="font-display font-black text-lg">Online Admission Registration</h3>
-          <p class="text-xs text-blue-100">Academic Session 2026–2027 • Central Administration Intake</p>
-        </div>
-        <button onclick="closeAdmissionModal()" class="text-white/80 hover:text-white transition">
-          <i class="fa-solid fa-xmark text-lg"></i>
-        </button>
-      </div>
-
-      <form id="admission-form" onsubmit="submitAdmissionLead(event)" class="p-6 space-y-4">
-        <div>
-          <label class="block text-xs font-bold text-slate-300 uppercase mb-1">Student Full Name *</label>
-          <input required id="student-name" type="text" placeholder="e.g. Aarav Patel" class="w-full text-xs p-3 rounded-xl bg-slate-900 border border-slate-700 text-white focus:border-cyan-500 outline-none">
-        </div>
-
-        <div class="grid grid-cols-2 gap-3">
-          <div>
-            <label class="block text-xs font-bold text-slate-300 uppercase mb-1">Grade Applying For *</label>
-            <select required id="target-grade" class="w-full text-xs p-3 rounded-xl bg-slate-900 border border-slate-700 text-white focus:border-cyan-500 outline-none">
-              <option value="">Select Grade</option>
-              <option value="Pre-Primary (Nursery/KG)">Pre-Primary (Nursery/KG)</option>
-              <option value="Primary (Class 1 to 5)">Primary (Class 1 to 5)</option>
-              <option value="Middle (Class 6 to 8)">Middle (Class 6 to 8)</option>
-              <option value="Secondary (Class 9 & 10)">Secondary (Class 9 & 10)</option>
-              <option value="Class 11 Science (PCM/PCB)">Class 11 Science (PCM/PCB)</option>
-              <option value="Class 11 Commerce">Class 11 Commerce</option>
-            </select>
-          </div>
-          <div>
-            <label class="block text-xs font-bold text-slate-300 uppercase mb-1">Parent Mobile *</label>
-            <input required id="parent-phone" type="tel" pattern="[0-9]{10}" placeholder="10-digit Mobile" class="w-full text-xs p-3 rounded-xl bg-slate-900 border border-slate-700 text-white focus:border-cyan-500 outline-none">
-          </div>
-        </div>
-
-        <div class="grid grid-cols-2 gap-3">
-          <div>
-            <label class="block text-xs font-bold text-slate-300 uppercase mb-1">Parent / Guardian Name *</label>
-            <input required id="parent-name" type="text" placeholder="Father / Mother Name" class="w-full text-xs p-3 rounded-xl bg-slate-900 border border-slate-700 text-white focus:border-cyan-500 outline-none">
-          </div>
-          <div>
-            <label class="block text-xs font-bold text-slate-300 uppercase mb-1">Parent Email *</label>
-            <input required id="parent-email" type="email" placeholder="parent@example.com" class="w-full text-xs p-3 rounded-xl bg-slate-900 border border-slate-700 text-white focus:border-cyan-500 outline-none">
-          </div>
-        </div>
-
-        <div>
-          <label class="block text-xs font-bold text-slate-300 uppercase mb-1">City / Residential Area</label>
-          <input id="notes" type="text" placeholder="e.g. Gadarwara Main Road, NTPC Township..." class="w-full text-xs p-3 rounded-xl bg-slate-900 border border-slate-700 text-white focus:border-cyan-500 outline-none">
-        </div>
-
-        <button type="submit" id="admission-btn" class="w-full py-3 bg-gradient-to-r from-bbps-600 via-indigo-600 to-cyan-600 hover:opacity-95 text-white font-extrabold rounded-xl text-xs shadow-glow-blue transition">
-          Submit Official Registration
-        </button>
-      </form>
+<div class="app-shell">
+  <!-- Header -->
+  <div class="header">
+    <div class="brand">
+      <h1>BBPS Gadarwara — AI Helpdesk</h1>
+      <small>Bal Bharati Public School • CBSE Institutional Counselor</small>
+    </div>
+    <div class="header-actions">
+      <button class="btn btn-outline active" id="tabChat" onclick="switchView('chat')">💬 Helpdesk</button>
+      <button class="btn btn-outline" id="tabAnalytics" onclick="requestAnalyticsAccess()">📊 Telemetry & Analytics</button>
+      <button class="btn btn-amber" onclick="openModal('feedbackModal')">⭐ Give Feedback</button>
+      <button class="btn btn-primary" onclick="openModal('admissionModal')">📝 Admission Enquiry</button>
     </div>
   </div>
 
-  <script>
-    // 1. CONFIGURATION & STATE
-    const WORKER_ENDPOINT = "https://bbps-ai.nikhilpatel6105.workers.dev";
-    const APPS_SCRIPT_WEBHOOK = "YOUR_GOOGLE_APPS_SCRIPT_WEB_APP_URL";
+  <!-- VIEW 1: CHAT HELPDESK -->
+  <div id="viewChat" class="view-section active">
+    <div class="pills-bar">
+      <div class="pill" onclick="sendPill('Why Choose BBPS Gadarwara?')">Why Choose BBPS?</div>
+      <div class="pill" onclick="sendPill('100% Board Examination Pass Record')">100% Board Results</div>
+      <div class="pill" onclick="sendPill('Principal Leadership & Office Protocol')">Principal & Timings</div>
+      <div class="pill" onclick="sendPill('Atal Tinkering Lab (ATL) Robotics')">ATL Robotics Lab</div>
+      <div class="pill" onclick="sendPill('My child is weak in math, how does BBPS support him?')">Math Support</div>
+      <div class="pill" onclick="sendPill('Admission criteria for 2026-27?')">Admissions 2026–27</div>
+    </div>
 
-    let isAudioActive = true;
-    let recognitionInstance = null;
-    let selectedVoiceURI = 'auto';
-    let availableVoices = [];
+    <div class="chat-box" id="chatBox">
+      <div class="message bot">
+        Welcome to <strong>Bal Bharati Public School (BBPS), Gadarwara</strong>. Ask about admissions, our Atal Tinkering Lab, Senior Secondary streams (Science & Commerce), Principal Dr. Anurag Pandey, or subject support—in English or Hindi.
+      </div>
+    </div>
 
-    let chartCategory = null;
-    let chartTopics = null;
-    let chartActivity = null;
+    <div class="input-area">
+      <button class="btn btn-subtle" id="voiceBtn" onclick="toggleVoice()" title="Toggle Voice Readout">🔊 ON</button>
+      <input type="text" id="userInput" placeholder="Ask about BBPS admissions, academics, or facilities..." onkeypress="if(event.key==='Enter') sendMessage()">
+      <button class="btn btn-primary" id="sendBtn" onclick="sendMessage()">Send</button>
+    </div>
+  </div>
 
-    const chatContextStream = [];
-
-    let queryLogs = [];
-    try {
-      queryLogs = JSON.parse(localStorage.getItem("bbps_query_logs") || "[]");
-    } catch(e) { queryLogs = []; }
-
-    let admissionLeads = [];
-    try {
-      admissionLeads = JSON.parse(localStorage.getItem("bbps_admission_leads") || "[]");
-    } catch(e) { admissionLeads = []; }
-
-    // 2. KNOWLEDGE BASE
-    const KNOWLEDGE_MODULES = [
-      {
-        id: "why_bbps",
-        title: "Why Choose BBPS Gadarwara?",
-        shortLabel: "🏆 Why BBPS is #1",
-        category: "About School",
-        triggers: ["why bbps", "why choose", "benefits", "special", "achievements", "excellence", "best school"],
-        voiceText: "Bal Bharati Public School Gadarwara is recognized as the region's leading institution under Child Education Society New Delhi, offering unbroken 100 percent CBSE board pass results, Atal Tinkering Labs, and modern sports complexes.",
-        answer: `**🌟 Why Bal Bharati Public School, Gadarwara is the Leading Choice (7 Pillars of Excellence):**\n\n` +
-                `1. **Unbroken 100% CBSE Board Pass Record:** Consistent top marks in Class 10 and Class 12 board examinations across Narsinghpur district.\n` +
-                `2. **80+ Year Pedagogical Heritage:** Governed by the Child Education Society (CES), New Delhi (founded in 1944).\n` +
-                `3. **NITI Aayog Atal Tinkering Lab (ATL):** Hands-on robotics, 3D printing, and IoT microcontroller prototyping starting from Class 6.\n` +
-                `4. **Senior Secondary Career Pathways:** Stream choices in Science (PCM/PCB with Artificial Intelligence & Computer Science) and Commerce.\n` +
-                `5. **CCTV-Secured Campus:** Safe township infrastructure, green campus, RO drinking water, and on-site infirmary.\n` +
-                `6. **Sports Complexes:** Arenas for Football, Cricket, Basketball, Volleyball, Athletics, Kabaddi, and certified Yoga.\n` +
-                `7. **Principal Leadership:** Led by Principal Dr. Anurag Pandey emphasizing NEP 2020 experiential education.`
-      },
-      {
-        id: "board_results",
-        title: "100% Board Examination Pass Record",
-        shortLabel: "🏅 Board Pass Record",
-        category: "Academics",
-        triggers: ["board results", "class 10 result", "class 12 result", "toppers", "marks", "pass rate"],
-        voiceText: "BBPS Gadarwara maintains a certified 100 percent pass rate in CBSE Class 10 and Class 12 board examinations with students achieving top district merit ranks.",
-        answer: `**🏅 CBSE Board Examination Results & Academic Rigor:**\n\n` +
-                `• **Pass Rate:** 100% pass consistency in both CBSE Class X & Class XII.\n` +
-                `• **District Toppers:** Students regularly secure ranks across Narsinghpur district in Science and Commerce.\n` +
-                `• **Continuous Evaluation:** Periodic unit assessments, remedial mentoring, and mock pre-boards ensure consistent board preparation.`
-      },
-      {
-        id: "math_support",
-        title: "Support for Students in Mathematics",
-        shortLabel: "📐 Support in Math",
-        category: "Academics",
-        triggers: ["math", "mathematics", "weak in math", "slow learner", "remedial", "help with math"],
-        voiceText: "At BBPS Gadarwara, students needing assistance in mathematics receive personalized diagnostic support, hands-on learning through our Atal Tinkering Lab, and zero-period concept clearing sessions.",
-        answer: `**📐 Support for Students in Mathematics & Core Subjects:**\n\n` +
-                `• **Diagnostic Gap Assessment:** Rather than general testing, teachers identify specific fundamental gaps (e.g., number sense, fractions, or algebraic logic).\n` +
-                `• **Zero-Period & Remedial Classes:** Personalized, small-group clearing sessions conducted without peer pressure.\n` +
-                `• **Concrete-to-Abstract Learning:** Utilizing tools in the Atal Tinkering Lab (ATL) and Mathematics Lab to visualize formulas through manipulatives.\n` +
-                `• **Parent-Teacher Alignment:** Targeted feedback loops so practice at home reinforces classroom confidence without stress.`
-      },
-      {
-        id: "atl_innovation",
-        title: "Atal Tinkering Lab & STEM",
-        shortLabel: "🔬 Atal Tinkering Lab",
-        category: "Infrastructure",
-        triggers: ["atl", "robotics", "tinkering", "labs", "stem", "3d printing", "iot", "coding"],
-        voiceText: "Our NITI Aayog supported Atal Tinkering Lab gives students direct practical exposure to 3D printing, robotics, and internet of things development.",
-        answer: `**🔬 Atal Tinkering Lab (ATL) & Innovation Facilities:**\n\n` +
-                `• **Sanction:** Supported under NITI Aayog's Atal Innovation Mission.\n` +
-                `• **Hardware:** 3D Printers, robotics kits, Arduino/ESP32 microcontrollers, mechanical assembly tools, and digital sensor arrays.\n` +
-                `• **Curriculum Integration:** Applied tinkering starts from Class 6, preparing students for regional hackathons and national science exhibitions.`
-      },
-      {
-        id: "senior_streams",
-        title: "Class 11 & 12 Academic Streams",
-        shortLabel: "📚 Senior Streams",
-        category: "Academics",
-        triggers: ["stream", "streams", "science", "commerce", "class 11", "class 12", "pcm", "pcb", "ai elective"],
-        voiceText: "We offer Science and Commerce streams in Senior Secondary, enriched with cutting-edge electives including Artificial Intelligence and Computer Science.",
-        answer: `**📚 Senior Secondary Academic Pathways (CBSE Curriculum):**\n\n` +
-                `• **Science Stream:** Physics, Chemistry, with Mathematics (PCM) or Biology (PCB), and English Core. Electives: **Artificial Intelligence (AI)**, Computer Science, or Physical Education.\n` +
-                `• **Commerce Stream:** Accountancy, Business Studies, Economics, and English Core. Electives: Applied Mathematics, Informatics Practices, or Physical Education.\n` +
-                `• **Entrance Alignment:** Foundation guidance geared toward competitive examinations (JEE, NEET, CUET).`
-      },
-      {
-        id: "principal_desk",
-        title: "Principal Leadership & Office Protocol",
-        shortLabel: "👨‍🏫 Principal Desk",
-        category: "Administration",
-        triggers: ["principal", "dr pandey", "anurag pandey", "meet principal", "head of school"],
-        voiceText: "Our campus is led by Principal Doctor Anurag Pandey. Visitor meetings are held between 10:00 AM and 11:30 AM by appointment.",
-        answer: `**👨‍🏫 Office of the Principal:**\n\n` +
-                `• **Principal:** **Dr. Anurag Pandey**\n` +
-                `• **Vision:** Holistic student development, NEP 2020 integration, academic discipline, and student safety.\n` +
-                `• **Visiting Hours:** 10:00 AM – 11:30 AM on working days.\n` +
-                `• **Appointments:** Booked through the school reception desk or inquiry form.`
-      },
-      {
-        id: "school_hours",
-        title: "Timings & Shifts",
-        shortLabel: "⏰ School Timings",
-        category: "Administration",
-        triggers: ["timing", "timings", "hours", "open", "close", "schedule", "shift"],
-        voiceText: "Student instruction hours run from 7:45 AM to 2:00 PM, Monday through Saturday, with the second Saturday observed as a holiday.",
-        answer: `**⏰ Operating Hours & Schedule:**\n\n` +
-                `• **Student Hours:** 7:45 AM – 2:00 PM (Monday through Saturday)\n` +
-                `• **Administrative Office:** 8:30 AM – 1:30 PM\n` +
-                `• **Holiday Rule:** Second Saturday of each month is a non-instructional day.`
-      },
-      {
-        id: "sports_infrastructure",
-        title: "Sports, Athletics & Yoga",
-        shortLabel: "⚽ Sports Complexes",
-        category: "Infrastructure",
-        triggers: ["sports", "games", "football", "cricket", "basketball", "kabaddi", "yoga", "athletics"],
-        voiceText: "BBPS provides full sporting grounds for Football, Cricket, Basketball, Volleyball, Kabaddi, and certified Yoga instruction.",
-        answer: `**⚽ Sports & Physical Conditioning Facilities:**\n\n` +
-                `• **Outdoor Arenas:** Full grounds for Football, Cricket, Basketball, Volleyball, and 200m Athletic Track.\n` +
-                `• **Traditional Sports:** Dedicated arenas for Kabaddi, Kho-Kho, and regular Yoga training.\n` +
-                `• **Competitions:** Students participate actively in CBSE Cluster and Inter-School Tournaments.`
-      },
-      {
-        id: "transport_facility",
-        title: "School Bus Transport Connectivity",
-        shortLabel: "🚌 School Bus Routes",
-        category: "Infrastructure",
-        triggers: ["bus", "transport", "van", "commute", "gadarwara bus", "routes"],
-        voiceText: "Safe school bus transportation operates with trained attendants and GPS tracking across Gadarwara town and surrounding catchment areas.",
-        answer: `**🚌 School Bus & Transport Services:**\n\n` +
-                `• **Coverage:** Regular bus routes connecting students from **Gadarwara town, nearby villages**, and the NTPC township.\n` +
-                `• **Safety:** Equipped with speed governors, first aid kits, CCTV, and trained female attendants.`
-      }
-    ];
-
-    const fuseInstance = new Fuse(KNOWLEDGE_MODULES, {
-      keys: ["title", "triggers", "answer", "category"],
-      threshold: 0.36
-    });
-
-    // 3. NAVIGATION & UI TABS
-    function switchMainTab(tabKey) {
-      const chatView = document.getElementById("tab-view-chat");
-      const analyticsView = document.getElementById("tab-view-analytics");
-      const dirView = document.getElementById("tab-view-directory");
-
-      const chatBtn = document.getElementById("tab-btn-chat");
-      const analyticsBtn = document.getElementById("tab-btn-analytics");
-      const dirBtn = document.getElementById("tab-btn-directory");
-
-      chatView.classList.add("hidden");
-      analyticsView.classList.add("hidden");
-      dirView.classList.add("hidden");
-
-      const activeClass = "px-4 py-2.5 rounded-xl text-xs font-bold transition flex items-center gap-2 bg-gradient-to-r from-bbps-600 to-indigo-600 text-white shadow-glow-blue";
-      const inactiveClass = "px-4 py-2.5 rounded-xl text-xs font-bold transition flex items-center gap-2 bg-slate-900/90 hover:bg-slate-800 text-slate-300 border border-slate-800 shadow-sm";
-
-      chatBtn.className = inactiveClass;
-      analyticsBtn.className = inactiveClass;
-      if (dirBtn) dirBtn.className = "hidden lg:flex " + inactiveClass;
-
-      if (tabKey === 'chat') {
-        chatView.classList.remove("hidden");
-        chatBtn.className = activeClass;
-      } else if (tabKey === 'analytics') {
-        analyticsView.classList.remove("hidden");
-        analyticsBtn.className = activeClass;
-        renderAnalyticsViews();
-      } else if (tabKey === 'directory') {
-        dirView.classList.remove("hidden");
-        if (dirBtn) dirBtn.className = "hidden lg:flex " + activeClass;
-        renderDirectoryCards();
-      }
-    }
-
-    function openAdmissionModal() {
-      document.getElementById("admission-modal").classList.remove("hidden");
-    }
-
-    function closeAdmissionModal() {
-      document.getElementById("admission-modal").classList.add("hidden");
-    }
-
-    // 4. CHAT PIPELINE
-    async function handleUserSubmit(e) {
-      if (e) e.preventDefault();
-      const input = document.getElementById("user-input");
-      const query = input.value.trim();
-      if (!query) return;
-
-      input.value = "";
-      appendChatBubble("user", query);
-
-      if (/\b(admission form|apply online|fill form|register child|admission enquiry|enroll)\b/i.test(query)) {
-        appendChatBubble("bot", "Opening the official 2026–2027 Admission Inquiry Registration modal for you.", "Action Executed", "Opening the admission form now.");
-        openAdmissionModal();
-        recordQueryLog(query, "Admissions", "Modal Form Action");
-        return;
-      }
-
-      const searchMatches = fuseInstance.search(query);
-      if (searchMatches.length > 0 && searchMatches[0].score < 0.35) {
-        const item = searchMatches[0].item;
-        appendChatBubble("bot", item.answer, `Knowledge Deck (${item.category})`, item.voiceText);
-        recordQueryLog(query, item.category, "Deterministic Fast-Path");
-        return;
-      }
-
-      await dispatchGeminiReasoning(query);
-    }
-
-    function triggerFastTopic(topicId) {
-      switchMainTab('chat');
-      const mod = KNOWLEDGE_MODULES.find(m => m.id === topicId);
-      if (!mod) return;
-      appendChatBubble("user", mod.title);
-      appendChatBubble("bot", mod.answer, `Knowledge Deck (${mod.category})`, mod.voiceText);
-      recordQueryLog(mod.title, mod.category, "Fast-Action Module");
-    }
-
-    function appendChatBubble(role, text, refTag = "Grounding Active", voiceString = null) {
-      const container = document.getElementById("chat-messages");
-      const row = document.createElement("div");
-      row.className = role === "user" ? "flex items-start gap-3 justify-end" : "flex items-start gap-3.5";
-
-      const formatted = text.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>').replace(/\n/g, '<br>');
-
-      if (role === "user") {
-        row.innerHTML = `
-          <div class="bg-gradient-to-r from-bbps-700 to-indigo-700 text-white rounded-2xl rounded-tr-sm p-3.5 max-w-xl shadow-md text-sm">
-            <p class="leading-relaxed">${formatted}</p>
-          </div>
-          <div class="w-8 h-8 rounded-full bg-slate-800 text-slate-300 flex items-center justify-center text-xs font-bold shrink-0 border border-slate-700">
-            <i class="fa-solid fa-user"></i>
-          </div>
-        `;
-      } else {
-        const safeSpeech = (voiceString || text).replace(/"/g, '&quot;');
-        row.innerHTML = `
-          <div class="w-9 h-9 rounded-2xl bg-gradient-to-tr from-bbps-700 to-cyan-500 text-white flex items-center justify-center text-xs font-bold shrink-0 shadow-glow-blue">
-            BB
-          </div>
-          <div class="bg-slate-900/90 border border-slate-800 rounded-2xl rounded-tl-sm p-4.5 max-w-2xl shadow-sm space-y-2">
-            <div class="text-sm leading-relaxed text-slate-200">${formatted}</div>
-            <div class="pt-2 border-t border-slate-800 flex items-center justify-between">
-              <span class="text-[10px] font-mono uppercase tracking-wider text-cyan-400 font-semibold">${refTag}</span>
-              <button onclick="speakSystemText('${safeSpeech}')" class="text-slate-400 hover:text-cyan-400 text-xs transition">
-                <i class="fa-solid fa-volume-high"></i>
-              </button>
-            </div>
-          </div>
-        `;
-        if (isAudioActive && voiceString) {
-          speakSystemText(voiceString);
-        }
-      }
-
-      container.appendChild(row);
-      container.scrollTop = container.scrollHeight;
-    }
-
-    function createThinkingSkeleton() {
-      const container = document.getElementById("chat-messages");
-      const id = "skel-" + Date.now();
-      const row = document.createElement("div");
-      row.id = id;
-      row.className = "flex items-start gap-3.5";
-      row.innerHTML = `
-        <div class="w-9 h-9 rounded-2xl bg-gradient-to-tr from-bbps-700 to-cyan-500 text-white flex items-center justify-center text-xs font-bold shrink-0 shadow-glow-blue">
-          BB
+  <!-- VIEW 2: TELEMETRY & QUERY BREAKDOWN -->
+  <div id="viewAnalytics" class="view-section">
+    <div class="analytics-scroll">
+      <div class="dash-top">
+        <div>
+          <h2>Telemetry & Query Breakdown</h2>
+          <p>Visitor Inquiries, Semantic Analytics & User Feedback • Live tracking of parental concerns and admission leads</p>
         </div>
-        <div class="bg-slate-900 border border-slate-800 rounded-2xl rounded-tl-sm p-4 max-w-md w-full space-y-2 shimmer-active">
-          <div class="flex items-center gap-2 mb-2">
-            <span class="w-2 h-2 rounded-full bg-cyan-400 animate-ping"></span>
-            <span class="text-[11px] font-bold text-cyan-400 font-mono">Gemini 1.5 Flash Deep Reasoning...</span>
-          </div>
-          <div class="h-3 bg-slate-800 rounded-md w-5/6"></div>
-          <div class="h-3 bg-slate-800 rounded-md w-4/6"></div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button class="btn btn-primary" onclick="emailReport()">📧 Email Report</button>
+          <button class="btn btn-subtle" onclick="downloadCSV()">⬇️ Download CSV</button>
+          <button class="btn btn-danger" onclick="clearLogs()">🗑️ Clear Logs</button>
+        </div>
+      </div>
+
+      <!-- KPI Cards -->
+      <div class="kpi-grid">
+        <div class="kpi-card">
+          <div class="kpi-label">Total Questions</div>
+          <div class="kpi-value" id="kpiTotal">0</div>
+          <div class="kpi-sub">● 100% Monitored</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Deterministic Hits</div>
+          <div class="kpi-value" id="kpiDet">0</div>
+          <div class="kpi-sub">Sub-second local index</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Gemini LLM Reasoned</div>
+          <div class="kpi-value" id="kpiLLM">0</div>
+          <div class="kpi-sub">Complex reasoning queries</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Admission Leads</div>
+          <div class="kpi-value" id="kpiLeads">0</div>
+          <div class="kpi-sub">Synced to Database</div>
+        </div>
+        <div class="kpi-card" style="border-top-color:#f59e0b;">
+          <div class="kpi-label">User Feedback</div>
+          <div class="kpi-value" id="kpiRating">—</div>
+          <div class="kpi-sub" id="kpiReviewCount">0 reviews recorded</div>
+        </div>
+      </div>
+
+      <!-- Charts -->
+      <div class="charts-grid">
+        <div class="chart-card">
+          <h3>Category Distribution</h3>
+          <small>Traffic classification across core domains</small>
+          <canvas id="catChart" height="180"></canvas>
+        </div>
+        <div class="chart-card">
+          <h3>Top Searched School Topics</h3>
+          <small>Most repeated queries by visitors</small>
+          <canvas id="topicChart" height="180"></canvas>
+        </div>
+        <div class="chart-card">
+          <h3>Hourly Activity Volume</h3>
+          <small>Query density across time of day</small>
+          <canvas id="hourChart" height="180"></canvas>
+        </div>
+      </div>
+
+      <!-- Live Query Stream -->
+      <div class="table-card">
+        <h3>Live Query Stream <span style="font-size:0.75rem; color:#15803d; font-weight:600;">● Real-Time Capture</span></h3>
+        <table>
+          <thead>
+            <tr>
+              <th>Time</th>
+              <th>Visitor Question</th>
+              <th>Category</th>
+              <th>Engine Path</th>
+            </tr>
+          </thead>
+          <tbody id="queryStreamBody"></tbody>
+        </table>
+      </div>
+
+      <!-- Feedback Stream -->
+      <div class="table-card">
+        <h3>Visitor Feedback & Ratings</h3>
+        <table>
+          <thead>
+            <tr>
+              <th>Time</th>
+              <th>Visitor</th>
+              <th>Rating</th>
+              <th>Category</th>
+              <th>Comments</th>
+            </tr>
+          </thead>
+          <tbody id="feedbackStreamBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div class="footer-note">
+    Privacy Notice: Queries are used solely to improve school counseling. No personal data is shared with third parties. Admin Desk: 07:45 AM – 02:00 PM.
+  </div>
+</div>
+
+<!-- ADMISSION MODAL -->
+<div id="admissionModal" class="modal-overlay">
+  <div class="modal-box">
+    <h3>BBPS Gadarwara — Admission Enquiry (2026–27)</h3>
+    <form id="admissionForm" onsubmit="handleAdmissionSubmit(event)">
+      <label>Student Name *</label>
+      <input type="text" id="admStudent" required>
+      <label>Parent / Guardian Name *</label>
+      <input type="text" id="admParent" required>
+      <div style="display:flex; gap:10px;">
+        <div style="flex:1;">
+          <label>Mobile Number *</label>
+          <input type="tel" id="admPhone" pattern="[0-9]{10}" placeholder="10-digit number" required>
+        </div>
+        <div style="flex:1;">
+          <label>Applying For Class *</label>
+          <select id="admGrade" required>
+            <option value="">Select Class</option>
+            <option value="Nursery">Nursery / Pre-School</option>
+            <option value="Class 1">Class 1</option>
+            <option value="Class 2-5">Class 2–5</option>
+            <option value="Class 6-8">Class 6–8</option>
+            <option value="Class 9-10">Class 9–10</option>
+            <option value="Class 11 Science">Class 11 (Science)</option>
+            <option value="Class 11 Commerce">Class 11 (Commerce)</option>
+          </select>
+        </div>
+      </div>
+      <label>Email (Optional)</label>
+      <input type="email" id="admEmail">
+      <div style="display:flex; justify-content:flex-end; gap:8px;">
+        <button type="button" class="btn btn-subtle" onclick="closeModal('admissionModal')">Cancel</button>
+        <button type="submit" class="btn btn-primary" id="admSubmitBtn">Submit Enquiry</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- FEEDBACK MODAL -->
+<div id="feedbackModal" class="modal-overlay">
+  <div class="modal-box">
+    <h3>Share Your Feedback</h3>
+    <form id="feedbackForm" onsubmit="handleFeedbackSubmit(event)">
+      <label>Rate your experience *</label>
+      <div class="star-row" id="starContainer">
+        <span class="star selected" data-val="1" onclick="setStars(1)">★</span>
+        <span class="star selected" data-val="2" onclick="setStars(2)">★</span>
+        <span class="star selected" data-val="3" onclick="setStars(3)">★</span>
+        <span class="star selected" data-val="4" onclick="setStars(4)">★</span>
+        <span class="star selected" data-val="5" onclick="setStars(5)">★</span>
+      </div>
+      <label>You are a *</label>
+      <select id="fbRole" required>
+        <option value="Parent">Parent / Guardian</option>
+        <option value="Student">Student</option>
+        <option value="Teacher">Teacher / Staff</option>
+        <option value="Prospective Visitor">Prospective Visitor</option>
+      </select>
+      <label>Feedback Topic</label>
+      <select id="fbCategory">
+        <option value="Chatbot Accuracy">Chatbot Accuracy</option>
+        <option value="Speed & UI">Speed & Mobile Experience</option>
+        <option value="School Information">School Information Completeness</option>
+        <option value="Suggestion">New Feature Suggestion</option>
+      </select>
+      <label>Your Comments / Suggestions *</label>
+      <textarea id="fbComment" rows="3" placeholder="Tell us what worked well or what we can improve..." required></textarea>
+      <div style="display:flex; justify-content:flex-end; gap:8px;">
+        <button type="button" class="btn btn-subtle" onclick="closeModal('feedbackModal')">Cancel</button>
+        <button type="submit" class="btn btn-primary" id="fbSubmitBtn">Submit Feedback</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- ADMIN PIN MODAL -->
+<div id="pinModal" class="modal-overlay">
+  <div class="modal-box" style="max-width:360px;">
+    <h3>🔒 Faculty Analytics Access</h3>
+    <p style="font-size:0.85rem; color:#64748b; margin-top:0;">Enter the authorized PIN to view Telemetry & Query Logs.</p>
+    <input type="password" id="pinInput" placeholder="Enter PIN" onkeypress="if(event.key==='Enter') verifyPin()">
+    <div style="display:flex; justify-content:flex-end; gap:8px;">
+      <button class="btn btn-subtle" onclick="closeModal('pinModal')">Cancel</button>
+      <button class="btn btn-primary" onclick="verifyPin()">Unlock</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  const WORKER_ENDPOINT = "https://bbps-ai.nikhilpatel6105.workers.dev";
+  const ADMIN_PIN = "BBPS2026"; // Change this PIN anytime
+  const ADMIN_EMAIL = "nikhilpatel6105@gmail.com";
+
+  let chatHistory = [];
+  let voiceEnabled = true;
+  let analyticsUnlocked = false;
+  let selectedRating = 5;
+  let charts = {};
+
+  // --- LOCAL DETERMINISTIC FAST-ACTION INDEX (Sub-second responses) ---
+  const LOCAL_INDEX = {
+    "why choose bbps gadarwara?": {
+      category: "About School",
+      reply: "**Why Choose Bal Bharati Public School, Gadarwara?**\n• Managed by the Child Education Society, New Delhi.\n• Consistent **100% CBSE pass record** in Class 10 & 12.\n• NITI Aayog supported **Atal Tinkering Lab (ATL)** for Robotics, 3D Printing & IoT.\n• CCTV-secured NTPC township campus with dedicated sports arena and remedial academic care."
+    },
+    "100% board examination pass record": {
+      category: "Academics",
+      reply: "**CBSE Board Examination Excellence**\n• BBPS Gadarwara maintains a **100% pass record** in both Class 10 and Class 12 CBSE Board Examinations.\n• Structured pre-boards, diagnostic skill mapping, and zero-period doubt-clearing ensure every student achieves their full potential."
+    },
+    "principal leadership & office protocol": {
+      category: "Administration",
+      reply: "**Principal Leadership & Office Timings**\n• **Principal:** Dr. Anurag Pandey\n• **Principal Visiting Hours:** 10:00 AM – 11:30 AM (working days, by appointment)\n• **Admin & Reception Desk:** 07:45 AM – 02:00 PM (Monday to Saturday; 2nd & 4th Saturdays closed)."
+    },
+    "atal tinkering lab (atl) robotics": {
+      category: "Facilities",
+      reply: "**Atal Tinkering Lab (ATL)**\n• Supported by **NITI Aayog**, equipped with 3D Printers, Arduino & Raspberry Pi kits, IoT sensors, and prototyping benches.\n• Open to students from Class 6 onwards for hands-on STEM innovation and national competitions."
+    }
+  };
+
+  // --- TELEMETRY STORAGE ---
+  function getStore(key, fallback) {
+    try { return JSON.parse(localStorage.getItem(key)) || fallback; }
+    catch { return fallback; }
+  }
+  function saveStore(key, val) {
+    localStorage.setItem(key, JSON.stringify(val));
+  }
+
+  let telemetryLogs = getStore("bbps_query_logs", []);
+  let feedbackLogs = getStore("bbps_feedback_logs", []);
+  let admissionCount = Number(localStorage.getItem("bbps_admission_leads") || 0);
+
+  function logQuery(question, category, enginePath) {
+    const now = new Date();
+    const timeStr = now.toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit", hour12: true });
+    telemetryLogs.unshift({
+      time: timeStr,
+      hour: now.getHours(),
+      question,
+      category,
+      enginePath
+    });
+    if (telemetryLogs.length > 200) telemetryLogs.pop();
+    saveStore("bbps_query_logs", telemetryLogs);
+  }
+
+  // --- VIEW & MODAL CONTROLS ---
+  function openModal(id) { document.getElementById(id).style.display = "flex"; }
+  function closeModal(id) { document.getElementById(id).style.display = "none"; }
+
+  function switchView(view) {
+    document.getElementById("viewChat").classList.toggle("active", view === "chat");
+    document.getElementById("viewAnalytics").classList.toggle("active", view === "analytics");
+    document.getElementById("tabChat").classList.toggle("active", view === "chat");
+    document.getElementById("tabAnalytics").classList.toggle("active", view === "analytics");
+    if (view === "analytics") renderDashboard();
+  }
+
+  function requestAnalyticsAccess() {
+    if (analyticsUnlocked) {
+      switchView("analytics");
+    } else {
+      document.getElementById("pinInput").value = "";
+      openModal("pinModal");
+    }
+  }
+
+  function verifyPin() {
+    const entered = document.getElementById("pinInput").value.trim();
+    if (entered === ADMIN_PIN) {
+      analyticsUnlocked = true;
+      closeModal("pinModal");
+      switchView("analytics");
+    } else {
+      alert("Incorrect PIN. Access denied.");
+    }
+  }
+
+  // --- VOICE SYNTHESIS ---
+  function toggleVoice() {
+    voiceEnabled = !voiceEnabled;
+    document.getElementById("voiceBtn").innerText = voiceEnabled ? "🔊 ON" : "🔇 OFF";
+    window.speechSynthesis.cancel();
+  }
+
+  function speakText(text) {
+    if (!voiceEnabled || !("speechSynthesis" in window)) return;
+    window.speechSynthesis.cancel();
+    const clean = text.replace(/[*#_•]/g, "");
+    const utt = new SpeechSynthesisUtterance(clean);
+    const hasHindi = /[\u0900-\u097F]/.test(clean);
+    utt.lang = hasHindi ? "hi-IN" : "en-IN";
+    utt.rate = 1.0;
+    window.speechSynthesis.speak(utt);
+  }
+
+  // --- CHAT RENDERING & LOGIC ---
+  function formatMarkdown(text) {
+    return text
+      .replace(/\*\*(.*?)\*\*/g, "<strong>$1</strong>")
+      .replace(/\n\*/g, "<br>•")
+      .replace(/\n-/g, "<br>•")
+      .replace(/\n/g, "<br>");
+  }
+
+  function appendMessage(role, text, engineLabel = "") {
+    const chatBox = document.getElementById("chatBox");
+    const div = document.createElement("div");
+    div.className = "message " + role;
+
+    if (role === "user") {
+      div.textContent = text;
+    } else {
+      const msgId = "MSG-" + Date.now().toString(36).toUpperCase();
+      div.innerHTML = `
+        <div>${formatMarkdown(text)}</div>
+        ${engineLabel ? `<div class="engine-tag">⚡ ${engineLabel}</div>` : ""}
+        <div class="review-bar" id="rev-${msgId}">
+          <span>Was this helpful?</span>
+          <button class="review-btn" onclick="quickRate('${msgId}', 5)">👍 Yes</button>
+          <button class="review-btn" onclick="quickRate('${msgId}', 2)">👎 Needs Work</button>
+          <button class="review-btn" onclick="openModal('feedbackModal')">✍️ Detailed Feedback</button>
         </div>
       `;
-      container.appendChild(row);
-      container.scrollTop = container.scrollHeight;
-      return id;
     }
-
-    async function dispatchGeminiReasoning(prompt) {
-      const skelId = createThinkingSkeleton();
-
-      try {
-        const payload = {
-          messages: [
-            ...chatContextStream.slice(-6),
-            { role: "user", content: prompt }
-          ]
-        };
-
-        const res = await fetch(WORKER_ENDPOINT, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(payload)
-        });
-
-        const data = await res.json();
-
-        const skelEl = document.getElementById(skelId);
-        if (skelEl) skelEl.remove();
-
-        if (!res.ok) {
-          throw new Error(data.error || `HTTP ${res.status}: Proxy Communication Failure`);
-        }
-
-        const reply = data.reply || "I am currently unable to finalize an answer.";
-
-        appendChatBubble("bot", reply, "Gemini 1.5 Flash Reasoned", reply.slice(0, 160));
-
-        chatContextStream.push({ role: "user", content: prompt });
-        chatContextStream.push({ role: "assistant", content: reply });
-
-        recordQueryLog(prompt, "LLM Reasoning", "Gemini 1.5 Flash Proxy");
-
-      } catch (err) {
-        console.error("Reasoning Error:", err);
-        const skelEl = document.getElementById(skelId);
-        if (skelEl) skelEl.remove();
-
-        appendChatBubble(
-          "bot",
-          `**Connection Notice:** Unable to reach the reasoning proxy (${err.message}).\n\nPlease select any verified module on the left or reach out to our admin desk (07:45 AM – 02:00 PM).`,
-          "Proxy Exception",
-          "I experienced a connectivity issue. Please select a topic from the left sidebar."
-        );
-        recordQueryLog(prompt, "System Exception", err.message);
-      }
-    }
-
-    function clearChatMessages() {
-      chatContextStream.length = 0;
-      const box = document.getElementById("chat-messages");
-      box.innerHTML = "";
-      appendChatBubble("bot", "Conversation context cleared. How may I assist your educational research today?", "Memory Reset");
-    }
-
-    // 5. AUDIO SYNTHESIS & RECOGNITION
-    function initSpeechEngine() {
-      if (!('speechSynthesis' in window)) return;
-      
-      function populateVoices() {
-        availableVoices = window.speechSynthesis.getVoices();
-        const select = document.getElementById("voice-select");
-        if (!select || availableVoices.length === 0) return;
-
-        const filteredVoices = availableVoices.filter(v => 
-          v.lang.startsWith('en') || v.lang.startsWith('hi')
-        );
-
-        select.innerHTML = '<option value="auto">Natural Indian Accent (Auto)</option>';
-        filteredVoices.forEach(v => {
-          const opt = document.createElement("option");
-          opt.value = v.voiceURI;
-          opt.textContent = `${v.name} (${v.lang})`;
-          select.appendChild(opt);
-        });
-      }
-
-      populateVoices();
-      window.speechSynthesis.onvoiceschanged = populateVoices;
-    }
-
-    function updateSelectedVoice() {
-      const select = document.getElementById("voice-select");
-      if (select) selectedVoiceURI = select.value;
-    }
-
-    function speakSystemText(text) {
-      if (!isAudioActive || !('speechSynthesis' in window)) return;
-      window.speechSynthesis.cancel();
-
-      const cleaned = text.replace(/[*#_`>•]/g, "").replace(/\n+/g, ". ").trim();
-      const utterance = new SpeechSynthesisUtterance(cleaned);
-      utterance.rate = 0.95;
-
-      if (selectedVoiceURI !== 'auto') {
-        const found = availableVoices.find(v => v.voiceURI === selectedVoiceURI);
-        if (found) utterance.voice = found;
-      } else {
-        const preferred = availableVoices.find(v => v.lang === "en-IN") ||
-                          availableVoices.find(v => v.name.includes("India") || v.name.includes("Neerja") || v.name.includes("Google")) ||
-                          availableVoices[0];
-        if (preferred) utterance.voice = preferred;
-      }
-
-      const wave = document.getElementById("voice-wave-container");
-      utterance.onstart = () => { if (wave) wave.classList.add("speaking-active"); };
-      utterance.onend = () => { if (wave) wave.classList.remove("speaking-active"); };
-      utterance.onerror = () => { if (wave) wave.classList.remove("speaking-active"); };
-
-      window.speechSynthesis.speak(utterance);
-    }
-
-    function stopSpeechAudio() {
-      if ('speechSynthesis' in window) window.speechSynthesis.cancel();
-      const wave = document.getElementById("voice-wave-container");
-      if (wave) wave.classList.remove("speaking-active");
-    }
-
-    function toggleSpeechAudio() {
-      isAudioActive = !isAudioActive;
-      const icon = document.getElementById("tts-icon");
-      if (isAudioActive) {
-        icon.className = "fa-solid fa-volume-high text-sm text-cyan-400";
-      } else {
-        stopSpeechAudio();
-        icon.className = "fa-solid fa-volume-xmark text-sm text-slate-500";
-      }
-    }
-
-    function toggleVoiceRecognition() {
-      const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
-      if (!SpeechRec) {
-        alert("Speech Recognition is not supported by your browser. Please use Chrome or Edge.");
-        return;
-      }
-
-      if (recognitionInstance && recognitionInstance.active) {
-        recognitionInstance.stop();
-        return;
-      }
-
-      recognitionInstance = new SpeechRec();
-      recognitionInstance.lang = "en-IN";
-      recognitionInstance.interimResults = false;
-
-      const micIcon = document.getElementById("mic-icon");
-      recognitionInstance.onstart = () => {
-        recognitionInstance.active = true;
-        micIcon.className = "fa-solid fa-microphone-lines text-red-500 animate-pulse text-sm";
-      };
-
-      recognitionInstance.onresult = (evt) => {
-        const transcript = evt.results[0][0].transcript;
-        document.getElementById("user-input").value = transcript;
-        handleUserSubmit(new Event("submit"));
-      };
-
-      recognitionInstance.onerror = (err) => {
-        console.warn("Speech API Notice:", err.error);
-        if (micIcon) micIcon.className = "fa-solid fa-microphone text-sm";
-        recognitionInstance.active = false;
-      };
-
-      recognitionInstance.onend = () => {
-        recognitionInstance.active = false;
-        micIcon.className = "fa-solid fa-microphone text-sm";
-      };
-
-      recognitionInstance.start();
-    }
-
-    // 6. ADMISSION FORM HANDLER
-    async function submitAdmissionLead(e) {
-      e.preventDefault();
-      const btn = document.getElementById("admission-btn");
-      btn.innerText = "Transmitting to Central Database...";
-      btn.disabled = true;
-
-      const lead = {
-        id: Date.now(),
-        name: document.getElementById("student-name").value,
-        grade: document.getElementById("target-grade").value,
-        parent: document.getElementById("parent-name").value,
-        phone: document.getElementById("parent-phone").value,
-        email: document.getElementById("parent-email").value,
-        notes: document.getElementById("notes").value || "N/A",
-        timestamp: new Date().toLocaleString()
-      };
-
-      admissionLeads.unshift(lead);
-      localStorage.setItem("bbps_admission_leads", JSON.stringify(admissionLeads));
-
-      try {
-        if (APPS_SCRIPT_WEBHOOK && APPS_SCRIPT_WEBHOOK !== "YOUR_GOOGLE_APPS_SCRIPT_WEB_APP_URL") {
-          await fetch(APPS_SCRIPT_WEBHOOK, {
-            method: "POST",
-            mode: "no-cors",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify(lead)
-          });
-        }
-      } catch (err) {
-        console.warn("Sheet sync error:", err);
-      }
-
-      confetti({ particleCount: 80, spread: 70, origin: { y: 0.6 } });
-      closeAdmissionModal();
-      document.getElementById("admission-form").reset();
-
-      appendChatBubble("bot", `Official inquiry recorded for **${lead.name}** (${lead.grade}). Confirmation dispatched to the central administration.`, "Admission Confirmed");
-      recordQueryLog(`Admission Form: ${lead.name}`, "Admissions", "Central Database Entry");
-
-      btn.innerText = "Submit Official Registration";
-      btn.disabled = false;
-      updateHeaderBadge();
-    }
-
-    // 7. ANALYTICS & CHARTS
-    function recordQueryLog(query, category, engine) {
-      queryLogs.unshift({
-        time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
-        query,
-        category,
-        engine
-      });
-      if (queryLogs.length > 50) queryLogs.pop();
-      localStorage.setItem("bbps_query_logs", JSON.stringify(queryLogs));
-      updateHeaderBadge();
-    }
-
-    function updateHeaderBadge() {
-      const badge = document.getElementById("header-log-badge");
-      if (badge) badge.innerText = queryLogs.length;
-    }
-
-    function renderAnalyticsViews() {
-      const total = queryLogs.length;
-      const fastHits = queryLogs.filter(q => q.engine.includes("Deterministic") || q.engine.includes("Module")).length;
-      const llmHits = queryLogs.filter(q => q.engine.includes("Gemini") || q.engine.includes("Reasoning")).length;
-
-      document.getElementById("stat-total").innerText = total;
-      document.getElementById("stat-fast").innerText = fastHits;
-      document.getElementById("stat-llm").innerText = llmHits;
-      document.getElementById("stat-leads").innerText = admissionLeads.length;
-
-      const tbody = document.getElementById("logs-table-body");
-      tbody.innerHTML = queryLogs.slice(0, 10).map(l => `
-        <tr class="hover:bg-slate-900/40 transition">
-          <td class="py-3 px-4 text-slate-400 font-mono">${l.time}</td>
-          <td class="py-3 px-4 font-semibold text-white">"${l.query.replace(/</g, "&lt;")}"</td>
-          <td class="py-3 px-4">
-            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${
-              l.category === 'Admissions' ? 'bg-blue-900/60 text-blue-300 border border-blue-700/50' :
-              l.category === 'Academics' ? 'bg-emerald-900/60 text-emerald-300 border border-emerald-700/50' :
-              'bg-purple-900/60 text-purple-300 border border-purple-700/50'
-            }">${l.category}</span>
-          </td>
-          <td class="py-3 px-4 text-slate-400 font-mono text-[11px]">${l.engine}</td>
-        </tr>
-      `).join('');
-
-      renderAnalyticsCharts(fastHits, llmHits);
-    }
-
-    function renderAnalyticsCharts(fastHits, llmHits) {
-      if (typeof Chart === 'undefined') return;
-
-      const ctxCat = document.getElementById("categoryChart")?.getContext("2d");
-      if (ctxCat) {
-        if (chartCategory) chartCategory.destroy();
-        chartCategory = new Chart(ctxCat, {
-          type: 'doughnut',
-          data: {
-            labels: ['Admissions', 'Academics', 'Infrastructure', 'LLM Reasoning'],
-            datasets: [{
-              data: [admissionLeads.length + 2, fastHits + 1, 3, llmHits],
-              backgroundColor: ['#2563eb', '#10b981', '#f59e0b', '#8b5cf6'],
-              borderWidth: 0
-            }]
-          },
-          options: {
-            responsive: true,
-            maintainAspectRatio: false,
-            plugins: {
-              legend: { position: 'bottom', labels: { boxWidth: 10, color: '#94a3b8', font: { size: 10 } } }
-            }
-          }
-        });
-      }
-
-      const ctxTopics = document.getElementById("topicsChart")?.getContext("2d");
-      if (ctxTopics) {
-        if (chartTopics) chartTopics.destroy();
-        chartTopics = new Chart(ctxTopics, {
-          type: 'bar',
-          data: {
-            labels: ['Why BBPS', 'Math Support', 'ATL Labs', 'Streams', 'Principal'],
-            datasets: [{
-              label: 'Searches',
-              data: [14, 11, 8, 9, 6],
-              backgroundColor: '#06b6d4',
-              borderRadius: 6
-            }]
-          },
-          options: {
-            responsive: true,
-            maintainAspectRatio: false,
-            plugins: { legend: { display: false } },
-            scales: {
-              y: { grid: { color: 'rgba(255,255,255,0.05)' }, ticks: { color: '#64748b' } },
-              x: { grid: { display: false }, ticks: { color: '#64748b', font: { size: 9 } } }
-            }
-          }
-        });
-      }
-
-      const ctxActivity = document.getElementById("activityChart")?.getContext("2d");
-      if (ctxActivity) {
-        if (chartActivity) chartActivity.destroy();
-        chartActivity = new Chart(ctxActivity, {
-          type: 'line',
-          data: {
-            labels: ['8 AM', '10 AM', '12 PM', '2 PM', '4 PM', 'Live'],
-            datasets: [{
-              label: 'Queries Handled',
-              data: [3, 8, 12, 7, 10, queryLogs.length],
-              borderColor: '#8b5cf6',
-              backgroundColor: 'rgba(139, 92, 246, 0.15)',
-              fill: true,
-              tension: 0.35,
-              pointRadius: 4
-            }]
-          },
-          options: {
-            responsive: true,
-            maintainAspectRatio: false,
-            plugins: { legend: { display: false } },
-            scales: {
-              y: { grid: { color: 'rgba(255,255,255,0.05)' }, ticks: { color: '#64748b' } },
-              x: { grid: { display: false }, ticks: { color: '#64748b', font: { size: 9 } } }
-            }
-          }
-        });
-      }
-    }
-
-    function downloadCSVReport() {
-      let csv = "Timestamp,User Question,Category,Engine Path\n";
-      queryLogs.forEach(l => {
-        csv += `"${l.time}","${l.query.replace(/"/g, '""')}","${l.category}","${l.engine}"\n`;
-      });
-      const blob = new Blob([csv], { type: 'text/csv' });
-      const a = document.createElement("a");
-      a.href = URL.createObjectURL(blob);
-      a.download = `BBPS_Gadarwara_Audit_${Date.now()}.csv`;
-      a.click();
-    }
-
-    function forwardAuditToEmail() {
-      const summary = queryLogs.slice(0, 25).map((l, i) => `${i + 1}. [${l.time}] "${l.query}" -> ${l.category} (${l.engine})`).join("\n");
-      const subject = encodeURIComponent(`BBPS Helpdesk Inquiry Telemetry (${queryLogs.length} Records)`);
-      const body = encodeURIComponent(`BAL BHARATI PUBLIC SCHOOL GADARWARA\nVISITOR INQUIRY REPORT\n==================================\n\n${summary}`);
-      window.open(`mailto:nikhilpatel6105@gmail.com?subject=${subject}&body=${body}`, '_blank');
-    }
-
-    function clearAuditData() {
-      if (!confirm("Flush all visitor records from local cache?")) return;
-      queryLogs = [];
-      localStorage.removeItem("bbps_query_logs");
-      renderAnalyticsViews();
-      updateHeaderBadge();
-    }
-
-    // 8. DIRECTORY GRID & SIDEBAR
-    function renderDirectoryCards() {
-      const container = document.getElementById("full-directory-grid");
-      container.innerHTML = KNOWLEDGE_MODULES.map(m => `
-        <div onclick="triggerFastTopic('${m.id}')" class="glass-card p-5 rounded-2xl border border-white/10 hover:border-cyan-500/40 cursor-pointer transition flex flex-col justify-between">
-          <div>
-            <div class="flex items-center justify-between text-[11px] font-bold text-cyan-400 mb-1">
-              <span>${m.category}</span>
-              <span class="px-2 py-0.5 rounded bg-slate-800 text-slate-300">Verified</span>
-            </div>
-            <h4 class="font-display font-extrabold text-white text-base">${m.title}</h4>
-            <p class="text-xs text-slate-400 mt-2 line-clamp-2">${m.answer.replace(/[*#]/g, '')}</p>
-          </div>
-          <div class="mt-4 pt-2 border-t border-slate-800 flex items-center justify-between text-xs font-bold text-cyan-400">
-            <span>Ask Helpdesk</span>
-            <i class="fa-solid fa-arrow-right text-[10px]"></i>
-          </div>
-        </div>
-      `).join('');
-    }
-
-    function buildSidebar() {
-      const sidebar = document.getElementById("sidebar-topics");
-      sidebar.innerHTML = KNOWLEDGE_MODULES.map(m => `
-        <button onclick="triggerFastTopic('${m.id}')" class="w-full text-left p-3 rounded-xl bg-slate-900/60 hover:bg-slate-800 border border-slate-800/80 transition flex items-center justify-between group">
-          <span class="text-xs font-bold text-slate-300 group-hover:text-cyan-300 transition">${m.shortLabel}</span>
-          <i class="fa-solid fa-chevron-right text-[10px] text-slate-500 group-hover:text-cyan-400 transition"></i>
-        </button>
-      `).join('');
-
-      const chips = document.getElementById("quick-chips");
-      chips.innerHTML = KNOWLEDGE_MODULES.map(m => `
-        <button onclick="triggerFastTopic('${m.id}')" class="px-3.5 py-1.5 rounded-full bg-slate-800/80 hover:bg-slate-700 border border-slate-700/80 text-xs font-semibold text-slate-300 whitespace-nowrap transition">
-          ${m.shortLabel}
-        </button>
-      `).join('');
-    }
-
-    // 9. ANIMATED AURORA CANVAS
-    function initAuroraCanvas() {
-      const canvas = document.getElementById("aurora-canvas");
-      if (!canvas) return;
-      const ctx = canvas.getContext("2d");
-      let width, height;
-
-      function resize() {
-        width = canvas.width = window.innerWidth;
-        height = canvas.height = window.innerHeight;
-      }
-      window.addEventListener("resize", resize);
-      resize();
-
-      const orbs = [
-        { x: width * 0.2, y: height * 0.25, r: 380, vx: 0.35, vy: 0.25, color: 'rgba(29, 78, 216, 0.25)' },
-        { x: width * 0.8, y: height * 0.45, r: 420, vx: -0.25, vy: 0.35, color: 'rgba(6, 182, 212, 0.20)' },
-        { x: width * 0.5, y: height * 0.85, r: 460, vx: 0.25, vy: -0.25, color: 'rgba(139, 92, 246, 0.22)' }
-      ];
-
-      function render() {
-        ctx.clearRect(0, 0, width, height);
-
-        for (const orb of orbs) {
-          orb.x += orb.vx;
-          orb.y += orb.vy;
-
-          if (orb.x < -100 || orb.x > width + 100) orb.vx *= -1;
-          if (orb.y < -100 || orb.y > height + 100) orb.vy *= -1;
-
-          const grad = ctx.createRadialGradient(orb.x, orb.y, 0, orb.x, orb.y, orb.r);
-          grad.addColorStop(0, orb.color);
-          grad.addColorStop(1, 'rgba(0, 0, 0, 0)');
-
-          ctx.fillStyle = grad;
-          ctx.beginPath();
-          ctx.arc(orb.x, orb.y, orb.r, 0, Math.PI * 2);
-          ctx.fill();
-        }
-
-        requestAnimationFrame(render);
-      }
-      render();
-    }
-
-    // 10. BOOTSTRAP
-    window.addEventListener("DOMContentLoaded", () => {
-      initAuroraCanvas();
-      buildSidebar();
-      updateHeaderBadge();
-      initSpeechEngine();
-    });
-  </script>
-  <script>
-  const RATING_API = "https://script.google.com/macros/s/AKfycby4QB4TpcSEqgvXEGJjdxxjds7S0BrAUOl7ET2Uv3g-Qz1dNxxwsVjEv40G8Q4P3mfQ/exec"; // <--- Replace this with your actual Web App URL ending in /exec
-
-  // Automatically inject the rating box into the page
-  const ratingContainer = document.createElement("div");
-  ratingContainer.innerHTML = `
-    <style>
-      #portal-rating {
-        max-width: 450px;
-        margin: 30px auto;
-        padding: 25px;
-        background: #ffffff;
-        border: 1px solid #e0e0e0;
-        border-radius: 12px;
-        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
-        text-align: center;
-        font-family: Arial, sans-serif;
-      }
-      #portal-rating h3 { margin-bottom: 15px; color: #333; }
-      #portal-rating .stars button {
-        font-size: 30px;
-        background: none;
-        border: none;
-        cursor: pointer;
-        color: #ccc;
-        transition: color 0.2s;
-        padding: 0 4px;
-      }
-      #portal-rating .stars button.active { color: #ffc107; }
-      #portal-rating select, #portal-rating textarea {
-        width: 100%;
-        padding: 10px;
-        margin-bottom: 12px;
-        border: 1px solid #ccc;
-        border-radius: 6px;
-        box-sizing: border-box;
-        font-size: 14px;
-      }
-      #portal-rating button#submit-rating {
-        background: #007bff;
-        color: white;
-        border: none;
-        padding: 10px 20px;
-        font-size: 16px;
-        font-weight: bold;
-        border-radius: 6px;
-        cursor: pointer;
-      }
-      #portal-rating button#submit-rating:hover { background: #0056b3; }
-      #portal-rating #rating-message { margin-top: 12px; font-size: 14px; font-weight: bold; }
-    </style>
-    <section id="portal-rating">
-      <h3>Rate our AI Portal</h3>
-      <div class="stars">
-        <button type="button" data-rating="1">★</button>
-        <button type="button" data-rating="2">★</button>
-        <button type="button" data-rating="3">★</button>
-        <button type="button" data-rating="4">★</button>
-        <button type="button" data-rating="5">★</button>
-      </div>
-      <p id="rating-text">Select a star rating</p>
-      <div>
-        <select id="rating-category">
-          <option value="General Feedback">General Feedback</option>
-          <option value="AI Accuracy">AI Accuracy</option>
-          <option value="UI/Design">UI/Design</option>
-          <option value="Bug Report">Bug Report</option>
-        </select>
-      </div>
-      <div>
-        <textarea id="rating-feedback" placeholder="Write your feedback here (optional)"></textarea>
-      </div>
-      <button id="submit-rating">Submit Rating</button>
-      <p id="rating-message"></p>
-    </section>
-  `;
-  
-  document.body.appendChild(ratingContainer);
-
-  let selectedRating = 0;
-  const starButtons = document.querySelectorAll("#portal-rating .stars button");
-
-  starButtons.forEach((button) => {
-    button.addEventListener("click", () => {
-      selectedRating = Number(button.dataset.rating);
-
-      starButtons.forEach((star) => {
-        if (Number(star.dataset.rating) <= selectedRating) {
-          star.classList.add("active");
-        } else {
-          star.classList.remove("active");
-        }
-      });
-
-      document.getElementById("rating-text").textContent = selectedRating + " out of 5 stars";
-    });
-  });
-
-  document.getElementById("submit-rating").addEventListener("click", async () => {
-    const message = document.getElementById("rating-message");
-    const submitButton = document.getElementById("submit-rating");
-
-    if (!selectedRating) {
-      message.textContent = "Please select a star rating.";
-      message.style.color = "red";
+    chatBox.appendChild(div);
+    chatBox.scrollTop = chatBox.scrollHeight;
+  }
+
+  function sendPill(text) {
+    document.getElementById("userInput").value = text;
+    sendMessage();
+  }
+
+  async function sendMessage() {
+    const input = document.getElementById("userInput");
+    const text = input.value.trim();
+    if (!text) return;
+
+    appendMessage("user", text);
+    input.value = "";
+
+    // 1. Check Deterministic Fast-Action Local Index first
+    const key = text.toLowerCase();
+    if (LOCAL_INDEX[key]) {
+      const hit = LOCAL_INDEX[key];
+      appendMessage("bot", hit.reply, "Fast-Action Module");
+      logQuery(text, hit.category, "Fast-Action Module");
+      speakText(hit.reply);
       return;
     }
 
-    const data = {
-      rating: selectedRating,
-      feedback: document.getElementById("rating-feedback").value,
-      category: document.getElementById("rating-category").value
-    };
-
-    submitButton.disabled = true;
-    message.textContent = "Submitting...";
-    message.style.color = "#333";
+    // 2. Otherwise dispatch to Cloudflare Worker (Gemini 3.8 / 3.5 Flash Proxy)
+    const sendBtn = document.getElementById("sendBtn");
+    sendBtn.disabled = true;
+    sendBtn.innerText = "...";
+    chatHistory.push({ role: "user", content: text });
 
     try {
-      const response = await fetch(RATING_API, {
+      const res = await fetch(`${WORKER_ENDPOINT}/api/chat`, {
         method: "POST",
-        body: JSON.stringify(data)
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ messages: chatHistory })
       });
+      const data = await res.json();
 
-      const result = await response.json();
-
-      if (!result.success) throw new Error("Submission failed");
-
-      message.textContent = "Thank you! Your rating was submitted.";
-      message.style.color = "green";
-    } catch (error) {
-      message.textContent = "Unable to submit. Please try again.";
-      message.style.color = "red";
+      if (res.ok && data.reply) {
+        const engineName = data.modelUsed || "Gemini 3.8 Flash Proxy";
+        appendMessage("bot", data.reply, engineName);
+        chatHistory.push({ role: "assistant", content: data.reply });
+        logQuery(text, "LLM Reasoning", engineName);
+        speakText(data.reply);
+      } else {
+        const errText = data.error || "Unable to reach reasoning proxy";
+        appendMessage("bot", `Connection Notice: ${errText}. Please contact the admin desk (07:45 AM – 02:00 PM).`, "System Exception");
+        logQuery(text, "System Exception", errText);
+      }
+    } catch (err) {
+      appendMessage("bot", "Network error. Please check your internet connection and try again.", "System Exception");
+      logQuery(text, "System Exception", err.message || "Network Error");
     } finally {
-      submitButton.disabled = false;
+      sendBtn.disabled = false;
+      sendBtn.innerText = "Send";
     }
-  });
+  }
+
+  // --- FEEDBACK SYSTEM (INLINE + MODAL) ---
+  function setStars(n) {
+    selectedRating = n;
+    document.querySelectorAll("#starContainer .star").forEach(st => {
+      st.classList.toggle("selected", Number(st.dataset.val) <= n);
+    });
+  }
+
+  async function quickRate(msgId, rating) {
+    const bar = document.getElementById(`rev-${msgId}`);
+    if (bar) bar.innerHTML = `<span style="color:#15803d; font-weight:600;">✓ Thanks for your rating!</span>`;
+    await recordFeedback({
+      role: "Chat Visitor",
+      rating,
+      category: "Quick Reply Rating",
+      comment: rating >= 4 ? "Marked helpful (Thumbs Up)" : "Marked needs improvement (Thumbs Down)",
+      messageContext: msgId
+    });
+  }
+
+  async function handleFeedbackSubmit(e) {
+    e.preventDefault();
+    const btn = document.getElementById("fbSubmitBtn");
+    btn.disabled = true;
+    btn.innerText = "Saving...";
+
+    await recordFeedback({
+      role: document.getElementById("fbRole").value,
+      rating: selectedRating,
+      category: document.getElementById("fbCategory").value,
+      comment: document.getElementById("fbComment").value.trim(),
+      messageContext: "Feedback Modal"
+    });
+
+    alert("Thank you! Your feedback has been recorded.");
+    document.getElementById("feedbackForm").reset();
+    setStars(5);
+    closeModal("feedbackModal");
+    btn.disabled = false;
+    btn.innerText = "Submit Feedback";
+    if (document.getElementById("viewAnalytics").classList.contains("active")) renderDashboard();
+  }
+
+  async function recordFeedback(entry) {
+    const timeStr = new Date().toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit", hour12: true });
+    feedbackLogs.unshift({ time: timeStr, ...entry });
+    saveStore("bbps_feedback_logs", feedbackLogs);
+
+    try {
+      await fetch(`${WORKER_ENDPOINT}/api/reviews`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          rating: entry.rating,
+          feedback: `[${entry.role} | ${entry.category}] ${entry.comment}`,
+          messageContext: entry.messageContext
+        })
+      });
+    } catch (e) { console.error("Review sync failed:", e); }
+  }
+
+  // --- ADMISSION FORM ---
+  async function handleAdmissionSubmit(e) {
+    e.preventDefault();
+    const btn = document.getElementById("admSubmitBtn");
+    btn.disabled = true;
+    btn.innerText = "Submitting...";
+
+    const payload = {
+      studentName: document.getElementById("admStudent").value.trim(),
+      parentName: document.getElementById("admParent").value.trim(),
+      phone: document.getElementById("admPhone").value.trim(),
+      grade: document.getElementById("admGrade").value,
+      email: document.getElementById("admEmail").value.trim()
+    };
+
+    try {
+      const res = await fetch(`${WORKER_ENDPOINT}/api/admissions`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload)
+      });
+      const data = await res.json();
+      if (res.ok) {
+        admissionCount++;
+        localStorage.setItem("bbps_admission_leads", admissionCount);
+        alert(`Admission enquiry submitted! Reference ID: ${data.referenceId}`);
+        document.getElementById("admissionForm").reset();
+        closeModal("admissionModal");
+      } else {
+        alert(data.error || "Failed to submit enquiry.");
+      }
+    } catch {
+      alert("Network error. Please try again.");
+    } finally {
+      btn.disabled = false;
+      btn.innerText = "Submit Enquiry";
+    }
+  }
+
+  // --- ANALYTICS DASHBOARD RENDERING ---
+  function renderDashboard() {
+    const total = telemetryLogs.length;
+    const det = telemetryLogs.filter(l => l.enginePath === "Fast-Action Module").length;
+    const llm = telemetryLogs.filter(l => l.category === "LLM Reasoning").length;
+
+    document.getElementById("kpiTotal").innerText = total;
+    document.getElementById("kpiDet").innerText = det;
+    document.getElementById("kpiLLM").innerText = llm;
+    document.getElementById("kpiLeads").innerText = admissionCount;
+
+    if (feedbackLogs.length > 0) {
+      const avg = (feedbackLogs.reduce((s, f) => s + Number(f.rating), 0) / feedbackLogs.length).toFixed(1);
+      document.getElementById("kpiRating").innerText = `★ ${avg}`;
+      document.getElementById("kpiReviewCount").innerText = `${feedbackLogs.length} review(s) recorded`;
+    } else {
+      document.getElementById("kpiRating").innerText = "—";
+      document.getElementById("kpiReviewCount").innerText = "0 reviews recorded";
+    }
+
+    // Live Query Stream Table
+    const qBody = document.getElementById("queryStreamBody");
+    qBody.innerHTML = telemetryLogs.length ? telemetryLogs.map(l => {
+      const cls = l.enginePath === "Fast-Action Module" ? "tag-fast" : (l.category === "System Exception" ? "tag-err" : "tag-llm");
+      return `<tr>
+        <td>${l.time}</td>
+        <td>"${l.question}"</td>
+        <td>${l.category}</td>
+        <td><span class="tag ${cls}">${l.enginePath}</span></td>
+      </tr>`;
+    }).join("") : `<tr><td colspan="4" style="text-align:center; color:#64748b;">No queries logged yet.</td></tr>`;
+
+    // Feedback Stream Table
+    const fBody = document.getElementById("feedbackStreamBody");
+    fBody.innerHTML = feedbackLogs.length ? feedbackLogs.map(f => `
+      <tr>
+        <td>${f.time}</td>
+        <td>${f.role}</td>
+        <td style="color:#d97706; font-weight:700;">${"★".repeat(f.rating)}${"☆".repeat(5 - f.rating)}</td>
+        <td>${f.category}</td>
+        <td>${f.comment}</td>
+      </tr>
+    `).join("") : `<tr><td colspan="5" style="text-align:center; color:#64748b;">No feedback submitted yet.</td></tr>`;
+
+    renderCharts();
+  }
+
+  function renderCharts() {
+    // 1. Category Distribution
+    const catMap = {};
+    telemetryLogs.forEach(l => { catMap[l.category] = (catMap[l.category] || 0) + 1; });
+    drawChart("catChart", "doughnut", Object.keys(catMap), Object.values(catMap), ["#0284c7", "#16a34a", "#f59e0b", "#8b5cf6", "#ef4444"]);
+
+    // 2. Top Searched Topics
+    const topicMap = {};
+    telemetryLogs.forEach(l => {
+      const q = l.question.length > 28 ? l.question.slice(0, 28) + "…" : l.question;
+      topicMap[q] = (topicMap[q] || 0) + 1;
+    });
+    const top5 = Object.entries(topicMap).sort((a, b) => b[1] - a[1]).slice(0, 5);
+    drawChart("topicChart", "bar", top5.map(t => t[0]), top5.map(t => t[1]), "#0f2d4a");
+
+    // 3. Hourly Activity Volume
+    const hours = {};
+    telemetryLogs.forEach(l => {
+      const hLabel = `${l.hour % 12 || 12} ${l.hour >= 12 ? "PM" : "AM"}`;
+      hours[hLabel] = (hours[hLabel] || 0) + 1;
+    });
+    drawChart("hourChart", "line", Object.keys(hours), Object.values(hours), "#0284c7");
+  }
+
+  function drawChart(canvasId, type, labels, data, colors) {
+    if (charts[canvasId]) charts[canvasId].destroy();
+    const ctx = document.getElementById(canvasId).getContext("2d");
+    charts[canvasId] = new Chart(ctx, {
+      type,
+      data: {
+        labels: labels.length ? labels : ["No Data"],
+        datasets: [{
+          label: "Count",
+          data: data.length ? data : [0],
+          backgroundColor: colors,
+          borderColor: Array.isArray(colors) ? "#fff" : colors,
+          tension: 0.35,
+          fill: type === "line"
+        }]
+      },
+      options: {
+        responsive: true,
+        plugins: { legend: { display: type === "doughnut", position: "bottom" } }
+      }
+    });
+  }
+
+  // --- EXPORT & CLEAR ACTIONS ---
+  function downloadCSV() {
+    let csv = "Type,Time,Question_or_Visitor,Category,Engine_or_Rating,Details\n";
+    telemetryLogs.forEach(l => {
+      csv += `Query,"${l.time}","${l.question.replace(/"/g, '""')}","${l.category}","${l.enginePath}",""\n`;
+    });
+    feedbackLogs.forEach(f => {
+      csv += `Feedback,"${f.time}","${f.role}","${f.category}","${f.rating} Stars","${f.comment.replace(/"/g, '""')}"\n`;
+    });
+    const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = `BBPS_AI_Telemetry_${new Date().toISOString().slice(0,10)}.csv`;
+    a.click();
+  }
+
+  function emailReport() {
+    const total = telemetryLogs.length;
+    const avgRating = feedbackLogs.length
+      ? (feedbackLogs.reduce((s, f) => s + Number(f.rating), 0) / feedbackLogs.length).toFixed(1)
+      : "N/A";
+    const subject = encodeURIComponent(`BBPS AI Helpdesk Telemetry Report (${new Date().toLocaleDateString("en-IN")})`);
+    const body = encodeURIComponent(
+      `BBPS Gadarwara AI Helpdesk Summary:\n\n` +
+      `- Total Questions: ${total}\n` +
+      `- Admission Leads: ${admissionCount}\n` +
+      `- Feedback Count: ${feedbackLogs.length} (Avg Rating: ${avgRating}/5)\n\n` +
+      `Recent Queries:\n` +
+      telemetryLogs.slice(0, 10).map(l => `[${l.time}] ${l.question} (${l.enginePath})`).join("\n")
+    );
+    window.location.href = `mailto:${ADMIN_EMAIL}?subject=${subject}&body=${body}`;
+  }
+
+  function clearLogs() {
+    if (!confirm("Clear all local query logs and feedback entries?")) return;
+    telemetryLogs = [];
+    feedbackLogs = [];
+    localStorage.removeItem("bbps_query_logs");
+    localStorage.removeItem("bbps_feedback_logs");
+    renderDashboard();
+  }
 </script>
 </body>
 </html>
