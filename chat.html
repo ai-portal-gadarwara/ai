@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AI Helpdesk — BBPS Gadarwara</title>
+  <link rel="icon" type="image/png" href="logo.png">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --navy: #102A56;
+      --royal: #2563EB;
+      --cyan: #38BDF8;
+      --bg: #F5F8FC;
+      --surface: #FFFFFF;
+      --soft: #F8FAFC;
+      --text: #0F172A;
+      --muted: #64748B;
+      --border: #E2E8F0;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'Inter', system-ui, sans-serif; background: var(--bg); color: var(--text); }
+    h1, h2, h3 { font-family: 'Poppins', sans-serif; }
+    a { text-decoration: none; color: inherit; }
+
+    .navbar { background: var(--navy); color: #fff; padding: 12px 20px; border-bottom: 1px solid rgba(56,189,248,0.22); }
+    .nav-inner { max-width: 1200px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand img { width: 42px; height: 42px; border-radius: 50%; background: #fff; padding: 2px; object-fit: contain; }
+    .nav-links { display: flex; gap: 20px; font-size: 0.9rem; font-weight: 500; }
+    .nav-links a { color: #E2E8F0; }
+    .nav-links a.active, .nav-links a:hover { color: var(--cyan); }
+
+    /* Side-by-Side Workspace */
+    .workspace {
+      max-width: 1200px;
+      margin: 24px auto;
+      padding: 0 20px 36px;
+      display: grid;
+      grid-template-columns: 2.15fr 1fr;
+      gap: 22px;
+      align-items: start;
+    }
+
+    /* Chatbot Card */
+    .chat-card, .fb-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      box-shadow: 0 10px 28px rgba(16,42,86,0.07);
+      overflow: hidden;
+    }
+    .chat-header {
+      background: var(--soft);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 18px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+    .voice-bar {
+      background: #EEF6FF;
+      border-bottom: 1px solid var(--border);
+      padding: 8px 18px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.8rem;
+      color: var(--navy);
+    }
+    .voice-bar select {
+      padding: 4px 8px;
+      border-radius: 6px;
+      border: 1px solid #CBD5E1;
+      background: #fff;
+      font-size: 0.8rem;
+      max-width: 180px;
+    }
+
+    .pills { display: flex; gap: 8px; padding: 10px 18px; overflow-x: auto; border-bottom: 1px solid var(--border); }
+    .pills::-webkit-scrollbar { height: 0; }
+    .pill {
+      flex-shrink: 0;
+      background: var(--soft);
+      border: 1px solid var(--border);
+      padding: 6px 13px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      cursor: pointer;
+    }
+    .pill:hover { background: var(--royal); color: #fff; border-color: var(--royal); }
+
+    .chat-box {
+      height: 430px;
+      overflow-y: auto;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      background: var(--bg);
+    }
+    .msg { max-width: 82%; padding: 12px 15px; border-radius: 14px; font-size: 0.92rem; line-height: 1.5; }
+    .msg.user { align-self: flex-end; background: var(--royal); color: #fff; border-bottom-right-radius: 4px; }
+    .msg.bot { align-self: flex-start; background: #fff; border: 1px solid var(--border); border-bottom-left-radius: 4px; }
+    .msg-tools { margin-top: 8px; padding-top: 6px; border-top: 1px dashed var(--border); display: flex; gap: 8px; }
+    .mini-btn { background: var(--soft); border: 1px solid var(--border); border-radius: 6px; padding: 3px 8px; font-size: 0.74rem; cursor: pointer; color: var(--muted); }
+    .mini-btn:hover { color: var(--royal); border-color: var(--royal); }
+
+    .input-bar { display: flex; gap: 8px; padding: 12px 16px; background: #fff; border-top: 1px solid var(--border); }
+    .input-bar input { flex: 1; padding: 11px 14px; border: 1.5px solid var(--border); border-radius: 10px; font-size: 0.94rem; outline: none; }
+    .input-bar input:focus { border-color: var(--royal); }
+    .btn { border: none; border-radius: 10px; padding: 10px 16px; font-weight: 600; font-size: 0.88rem; cursor: pointer; }
+    .btn-primary { background: var(--royal); color: #fff; }
+    .btn-subtle { background: var(--soft); border: 1px solid var(--border); color: var(--text); }
+    .mic-btn { width: 44px; border-radius: 10px; border: 1.5px solid var(--border); background: var(--soft); font-size: 1.1rem; cursor: pointer; }
+    .mic-btn.listening { background: #FEE2E2; border-color: #DC2626; }
+
+    /* Side-by-Side Short 5-Star Feedback Card */
+    .fb-card { padding: 22px; position: sticky; top: 86px; }
+    .fb-card h3 { font-size: 1.08rem; color: var(--navy); margin-bottom: 4px; }
+    .fb-card p { font-size: 0.83rem; color: var(--muted); margin-bottom: 14px; }
+    .stars { display: flex; gap: 6px; margin-bottom: 14px; }
+    .star-btn { background: none; border: none; font-size: 1.85rem; color: #CBD5E1; cursor: pointer; transition: transform 0.15s; padding: 0; }
+    .star-btn.active { color: #F59E0B; }
+    .star-btn:hover { transform: scale(1.12); }
+
+    .fb-card label { display: block; font-size: 0.8rem; font-weight: 600; color: var(--navy); margin-bottom: 5px; }
+    .fb-card select, .fb-card textarea {
+      width: 100%;
+      padding: 9px 11px;
+      border-radius: 10px;
+      border: 1.5px solid var(--border);
+      background: var(--soft);
+      font-family: inherit;
+      font-size: 0.86rem;
+      margin-bottom: 12px;
+    }
+    .fb-status { font-size: 0.82rem; font-weight: 600; margin-top: 10px; min-height: 20px; }
+
+    @media (max-width: 900px) {
+      .workspace { grid-template-columns: 1fr; }
+      .fb-card { position: static; }
+    }
+  </style>
+</head>
+<body>
+
+  <nav class="navbar">
+    <div class="nav-inner">
+      <a href="index.html" class="brand">
+        <img src="logo.png" alt="BBPS Logo" onerror="this.style.display='none'">
+        <strong>BBPS Gadarwara</strong>
+      </a>
+      <div class="nav-links">
+        <a href="index.html">Home</a>
+        <a href="chat.html" class="active">AI Helpdesk</a>
+        <a href="admin.html">Faculty Analytics</a>
+      </div>
+    </div>
+  </nav>
+
+  <main class="workspace">
+    <!-- LEFT: WORKING CHATBOT + VOICE OPTIONS -->
+    <section class="chat-card">
+      <div class="chat-header">
+        <div>
+          <strong style="color:var(--navy);">BBPS AI Academic Counselor</strong>
+          <div style="font-size:0.78rem; color:var(--muted);">Ask in English or Hindi • Voice Enabled</div>
+        </div>
+        <div style="display:flex; gap:8px;">
+          <button class="btn btn-subtle" style="padding:6px 12px; font-size:0.8rem;" id="autoVoiceBtn" onclick="toggleAutoVoice()">🔊 Auto-Voice: ON</button>
+          <button class="btn btn-subtle" style="padding:6px 12px; font-size:0.8rem;" onclick="clearChat()">🗑️ Clear</button>
+        </div>
+      </div>
+
+      <!-- Expanded Voice Options Bar -->
+      <div class="voice-bar">
+        <span>🎙️ <strong>Voice:</strong></span>
+        <select id="voiceSelect" title="Choose Voice"></select>
+        <span><strong>Speed:</strong></span>
+        <select id="rateSelect" title="Speech Speed">
+          <option value="0.85">0.85x (Slow)</option>
+          <option value="1.0" selected>1.0x (Normal)</option>
+          <option value="1.2">1.2x (Fast)</option>
+        </select>
+        <select id="micLangSelect" title="Mic Language">
+          <option value="en-IN" selected>Mic: English (India)</option>
+          <option value="hi-IN">Mic: हिंदी (Hindi)</option>
+        </select>
+      </div>
+
+      <div class="pills">
+        <button class="pill" onclick="sendPill('Why choose BBPS Gadarwara?')">Why Choose BBPS?</button>
+        <button class="pill" onclick="sendPill('My child is weak in Math, how do you help?')">Math Support</button>
+        <button class="pill" onclick="sendPill('Tell me about the Atal Tinkering Lab (ATL)')">ATL Robotics Lab</button>
+        <button class="pill" onclick="sendPill('Admission age criteria for Class 1?')">Age Criteria</button>
+        <button class="pill" onclick="sendPill('What are the school timings?')">School Timings</button>
+      </div>
+
+      <div class="chat-box" id="chatBox">
+        <div class="msg bot">
+          Namaste! Welcome to <strong>Bal Bharati Public School, Gadarwara</strong> AI Helpdesk. How can I assist you today?
+        </div>
+      </div>
+
+      <div class="input-bar">
+        <button class="mic-btn" id="micBtn" onclick="startMic()" title="Speak your question">🎤</button>
+        <input type="text" id="userInput" placeholder="Ask about admissions, syllabus, or facilities..." onkeypress="if(event.key==='Enter') sendMessage()">
+        <button class="btn btn-primary" id="sendBtn" onclick="sendMessage()">Send</button>
+      </div>
+    </section>
+
+    <!-- RIGHT: SHORT 5-STAR FEEDBACK (SIDE BY SIDE) -->
+    <aside id="feedback" class="fb-card">
+      <h3>⭐ Quick Feedback</h3>
+      <p>Rate your experience with BBPS AI Helpdesk.</p>
+
+      <div class="stars" id="starRow">
+        <button type="button" class="star-btn active" data-v="1" onclick="setStars(1)">★</button>
+        <button type="button" class="star-btn active" data-v="2" onclick="setStars(2)">★</button>
+        <button type="button" class="star-btn active" data-v="3" onclick="setStars(3)">★</button>
+        <button type="button" class="star-btn active" data-v="4" onclick="setStars(4)">★</button>
+        <button type="button" class="star-btn active" data-v="5" onclick="setStars(5)">★</button>
+      </div>
+
+      <form onsubmit="submitQuickFeedback(event)">
+        <label for="fbCat">Category</label>
+        <select id="fbCat">
+          <option value="AI Helpdesk">AI Helpdesk</option>
+          <option value="Website Experience">Website Experience</option>
+          <option value="Admission Enquiry">Admission Enquiry</option>
+          <option value="General Feedback">General Feedback</option>
+        </select>
+
+        <label for="fbNote">Short Comment (Optional)</label>
+        <textarea id="fbNote" rows="3" maxlength="300" placeholder="Any suggestion or comment..."></textarea>
+
+        <button type="submit" id="fbBtn" class="btn btn-primary" style="width:100%;">Submit Rating</button>
+        <div id="fbStatus" class="fb-status"></div>
+      </form>
+    </aside>
+  </main>
+
+  <script>
+    // UNCHANGED WORKING CHATBOT ENDPOINT
+    const WORKER_ENDPOINT = "https://bbps-ai.nikhilpatel6105.workers.dev";
+    let chatHistory = [];
+    let autoVoice = true;
+    let selectedStars = 5;
+    let voices = [];
+    let recognition = null;
+
+    // --- UNIFIED FUNCTION FOR STORING ALL PORTAL DATA ---
+    async function storePortalData(type, payload) {
+      const now = new Date();
+      const record = {
+        ...payload,
+        time: now.toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit", hour12: true }),
+        hour: now.getHours(),
+        timestamp: now.toISOString()
+      };
+
+      if (type === "query") {
+        const logs = JSON.parse(localStorage.getItem("bbps_query_logs") || "[]");
+        logs.unshift(record);
+        if (logs.length > 300) logs.pop();
+        localStorage.setItem("bbps_query_logs", JSON.stringify(logs));
+      }
+
+      if (type === "feedback") {
+        const fbList = JSON.parse(localStorage.getItem("bbps_feedback_logs") || "[]");
+        fbList.unshift(record);
+        localStorage.setItem("bbps_feedback_logs", JSON.stringify(fbList));
+
+        // Sync to Cloudflare Worker REVIEWS_KV
+        try {
+          await fetch(`${WORKER_ENDPOINT}/api/reviews`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              source: "public",
+              rating: record.rating,
+              category: record.category,
+              comment: record.comment,
+              feedback: record.comment,
+              anonymous: true
+            })
+          });
+        } catch (e) { console.error("Feedback sync error:", e); }
+      }
+    }
+
+    // --- VOICE OPTIONS (TTS + STT) ---
+    function loadVoices() {
+      if (!("speechSynthesis" in window)) return;
+      voices = window.speechSynthesis.getVoices();
+      const select = document.getElementById("voiceSelect");
+      if (!voices.length) return;
+
+      // Prioritize Indian English & Hindi voices first
+      const sorted = [...voices].sort((a, b) => {
+        const score = (v) => (v.lang === "en-IN" ? 0 : v.lang === "hi-IN" ? 1 : v.lang.startsWith("en") ? 2 : 3);
+        return score(a) - score(b);
+      });
+      select.innerHTML = sorted
+        .map((v, i) => `<option value="${v.name}">${v.name} (${v.lang})</option>`)
+        .join("");
+    }
+    if ("speechSynthesis" in window) {
+      loadVoices();
+      window.speechSynthesis.onvoiceschanged = loadVoices;
+    }
+
+    function toggleAutoVoice() {
+      autoVoice = !autoVoice;
+      document.getElementById("autoVoiceBtn").innerText = autoVoice ? "🔊 Auto-Voice: ON" : "🔇 Auto-Voice: OFF";
+      if (!autoVoice && "speechSynthesis" in window) window.speechSynthesis.cancel();
+    }
+
+    function speakText(text) {
+      if (!("speechSynthesis" in window)) return;
+      window.speechSynthesis.cancel();
+      const clean = text.replace(/[*#_•]/g, "");
+      const utt = new SpeechSynthesisUtterance(clean);
+      const chosenName = document.getElementById("voiceSelect").value;
+      const chosenVoice = voices.find((v) => v.name === chosenName);
+      if (chosenVoice) utt.voice = chosenVoice;
+      utt.rate = Number(document.getElementById("rateSelect").value) || 1.0;
+      window.speechSynthesis.speak(utt);
+    }
+
+    function startMic() {
+      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SR) return alert("Voice input works best in Chrome or Edge.");
+      const btn = document.getElementById("micBtn");
+      if (recognition) return recognition.stop();
+
+      recognition = new SR();
+      recognition.lang = document.getElementById("micLangSelect").value;
+      recognition.onstart = () => btn.classList.add("listening");
+      recognition.onresult = (e) => {
+        document.getElementById("userInput").value = e.results[0][0].transcript;
+        sendMessage();
+      };
+      recognition.onend = () => { btn.classList.remove("listening"); recognition = null; };
+      recognition.start();
+    }
+
+    // --- UNCHANGED WORKING CHATBOT LOGIC ---
+    function formatMarkdown(text) {
+      return text
+        .replace(/\*\*(.*?)\*\*/g, "<strong>$1</strong>")
+        .replace(/\n\*/g, "<br>•")
+        .replace(/\n-/g, "<br>•")
+        .replace(/\n/g, "<br>");
+    }
+
+    function appendMessage(role, text) {
+      const box = document.getElementById("chatBox");
+      const div = document.createElement("div");
+      div.className = "msg " + (role === "user" ? "user" : "bot");
+      if (role === "user") {
+        div.textContent = text;
+      } else {
+        const raw = encodeURIComponent(text);
+        div.innerHTML = `
+          <div>${formatMarkdown(text)}</div>
+          <div class="msg-tools">
+            <button class="mini-btn" onclick="speakText(decodeURIComponent('${raw}'))">🔊 Listen</button>
+            <button class="mini-btn" onclick="navigator.clipboard.writeText(decodeURIComponent('${raw}'))">📋 Copy</button>
+          </div>
+        `;
+      }
+      box.appendChild(div);
+      box.scrollTop = box.scrollHeight;
+    }
+
+    function clearChat() {
+      chatHistory = [];
+      document.getElementById("chatBox").innerHTML = `<div class="msg bot">Chat cleared. How can I assist you today?</div>`;
+      if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+    }
+
+    function sendPill(text) {
+      document.getElementById("userInput").value = text;
+      sendMessage();
+    }
+
+    async function sendMessage() {
+      const input = document.getElementById("userInput");
+      const text = input.value.trim();
+      if (!text) return;
+
+      appendMessage("user", text);
+      input.value = "";
+
+      const sendBtn = document.getElementById("sendBtn");
+      sendBtn.disabled = true;
+      sendBtn.innerText = "...";
+
+      chatHistory.push({ role: "user", content: text });
+
+      try {
+        const res = await fetch(`${WORKER_ENDPOINT}/api/chat`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ messages: chatHistory })
+        });
+        const data = await res.json();
+
+        if (res.ok && data.reply) {
+          appendMessage("bot", data.reply);
+          chatHistory.push({ role: "assistant", content: data.reply });
+          storePortalData("query", { question: text, category: "AI Helpdesk", enginePath: data.modelUsed || "Gemini Proxy" });
+          if (autoVoice) speakText(data.reply);
+        } else {
+          appendMessage("bot", "Error: " + (data.error || "Could not connect to AI."));
+          storePortalData("query", { question: text, category: "System Exception", enginePath: data.error || "Error" });
+        }
+      } catch (err) {
+        appendMessage("bot", "Network error. Please check your connection.");
+      } finally {
+        sendBtn.disabled = false;
+        sendBtn.innerText = "Send";
+      }
+    }
+
+    // --- SHORT 5-STAR FEEDBACK ---
+    function setStars(n) {
+      selectedStars = n;
+      document.querySelectorAll("#starRow .star-btn").forEach((b) => {
+        b.classList.toggle("active", Number(b.dataset.v) <= n);
+      });
+    }
+
+    async function submitQuickFeedback(e) {
+      e.preventDefault();
+      const btn = document.getElementById("fbBtn");
+      const status = document.getElementById("fbStatus");
+      btn.disabled = true;
+
+      await storePortalData("feedback", {
+        rating: selectedStars,
+        category: document.getElementById("fbCat").value,
+        comment: document.getElementById("fbNote").value.trim() || "Quick 5-star rating"
+      });
+
+      status.style.color = "#15803D";
+      status.textContent = "✓ Thank you! Feedback saved.";
+      document.getElementById("fbNote").value = "";
+      btn.disabled = false;
+    }
+  </script>
+</body>
+</html>
