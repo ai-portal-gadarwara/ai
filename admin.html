@@ -39,7 +39,7 @@
     .panel h3 { font-family: 'Poppins', sans-serif; font-size: 1rem; color: var(--navy); }
 
     table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
-    th, td { text-align: left; padding: 10px; border-bottom: 1px solid var(--border); }
+    th, td { text-align: left; padding: 10px; border-bottom: 1px solid var(--border); vertical-align: top; }
     th { background: #F8FAFC; color: var(--navy); font-weight: 600; }
     .pill { display: inline-block; padding: 2px 9px; border-radius: 999px; font-size: 0.74rem; font-weight: 600; }
     .pill-pos { background: #DCFCE7; color: #166534; }
@@ -130,14 +130,22 @@
 
     <div class="panel">
       <div class="panel-head">
-        <h3>Chatbot Query Analytics (Server Logs)</h3>
+        <h3>Chatbot Query Analytics &amp; Visitor Leads (Server Logs)</h3>
         <div style="display:flex; gap:8px;">
           <button class="btn btn-light" onclick="exportQueryLogsCSV()">⬇️ Export Queries CSV</button>
           <button class="btn btn-danger" onclick="clearServerLogs()">🗑️ Clear Logs</button>
         </div>
       </div>
       <table>
-        <thead><tr><th>Timestamp</th><th>Visitor Question</th><th>Category</th><th>Engine Path</th></tr></thead>
+        <thead>
+          <tr>
+            <th>Timestamp</th>
+            <th>Visitor</th>
+            <th>Contact (Phone / Email)</th>
+            <th>Visitor Question</th>
+            <th>Engine Path</th>
+          </tr>
+        </thead>
         <tbody id="qBody"></tbody>
       </table>
     </div>
@@ -148,6 +156,14 @@
     let charts = {};
 
     function getToken() { return sessionStorage.getItem("bbps_faculty_token") || ""; }
+
+    function esc(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
 
     async function login() {
       const pass = document.getElementById("passInput").value;
@@ -244,12 +260,12 @@
         const detail = [r.reason, r.comment].filter(Boolean).join(" — ") || "—";
         return `<tr>
           <td>${date}</td>
-          <td>${r.category}</td>
+          <td>${esc(r.category)}</td>
           <td style="color:#D97706; font-weight:700;">${"★".repeat(r.rating)}${"☆".repeat(5 - r.rating)}</td>
-          <td>${r.experience || "—"}</td>
-          <td><span class="pill ${sCls}">${r.sentiment}</span></td>
-          <td>${r.visitorName}</td>
-          <td>${detail}</td>
+          <td>${esc(r.experience || "—")}</td>
+          <td><span class="pill ${sCls}">${esc(r.sentiment)}</span></td>
+          <td>${esc(r.visitorName)}</td>
+          <td>${esc(detail)}</td>
         </tr>`;
       }).join("") : `<tr><td colspan="7" style="text-align:center; color:var(--muted);">No feedback matching these filters.</td></tr>`;
 
@@ -296,13 +312,14 @@
           ? items.slice(0, 50).map((l) => `
               <tr>
                 <td>${new Date(l.time).toLocaleString("en-IN", { dateStyle: "short", timeStyle: "short" })}</td>
-                <td>"${l.question}"</td>
-                <td>${l.category}</td>
-                <td>${l.enginePath}</td>
+                <td><strong>${esc(l.visitorName || "Guest")}</strong></td>
+                <td style="font-size:0.8rem;">${esc(l.visitorPhone || "—")}<br><span style="color:var(--muted);">${esc(l.visitorEmail || "—")}</span></td>
+                <td>"${esc(l.question)}"</td>
+                <td>${esc(l.enginePath)}</td>
               </tr>`).join("")
-          : `<tr><td colspan="4" style="text-align:center; color:var(--muted);">No server query logs recorded yet.</td></tr>`;
+          : `<tr><td colspan="5" style="text-align:center; color:var(--muted);">No server query logs recorded yet.</td></tr>`;
       } catch {
-        document.getElementById("qBody").innerHTML = `<tr><td colspan="4" style="text-align:center; color:#DC2626;">Could not load server logs.</td></tr>`;
+        document.getElementById("qBody").innerHTML = `<tr><td colspan="5" style="text-align:center; color:#DC2626;">Could not load server logs.</td></tr>`;
       }
     }
 
