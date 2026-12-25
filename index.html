@@ -108,8 +108,8 @@
 
     .chat-input-bar { display: flex; align-items: center; gap: 10px; padding: 14px 18px; background: var(--surface); border-top: 1px solid var(--border); }
     .chat-input-bar input { flex: 1; padding: 12px 15px; border-radius: 12px; border: 1.5px solid var(--border); background: var(--surface-soft); color: var(--text); font-size: 0.94rem; }
-    .mic-btn { width: 44px; height: 44px; border-radius: 12px; border: 1.5px solid var(--border); background: var(--surface-soft); font-size: 1.1rem; }
-    .mic-btn.listening { background: #FEE2E2; border-color: var(--danger); }
+    .mic-btn { width: 44px; height: 44px; border-radius: 12px; border: 1.5px solid var(--border); background: var(--surface-soft); font-size: 1.1rem; transition: all 0.2s; }
+    .mic-btn.listening { background: #FEE2E2; border-color: var(--danger); box-shadow: 0 0 0 4px rgba(220,38,38,0.18); }
 
     /* Clean 2-Column Grids */
     .section-head { text-align: center; max-width: 620px; margin: 0 auto 40px; }
@@ -131,12 +131,16 @@
     details.faq-item[open] summary::after { content: "−"; }
     details.faq-item p { margin-top: 10px; font-size: 0.88rem; color: var(--muted); }
 
-    /* Admission Form */
+    /* Admission Form & Modal Fields */
     .adm-card { max-width: 720px; margin: 0 auto; background: var(--surface); border: 1px solid var(--border); border-radius: 20px; padding: 30px; box-shadow: var(--shadow-md); }
     .field { margin-bottom: 14px; }
     .field label { display: block; font-size: 0.82rem; font-weight: 600; margin-bottom: 5px; }
     .field input, .field select, .field textarea { width: 100%; padding: 10px 12px; border-radius: 10px; border: 1.5px solid var(--border); background: var(--surface-soft); color: var(--text); font-size: 0.9rem; }
     .privacy-note { background: rgba(37,99,235,0.06); border: 1px solid rgba(37,99,235,0.2); border-radius: 10px; padding: 10px 14px; font-size: 0.8rem; color: var(--muted); margin-bottom: 16px; }
+
+    /* Visitor Onboarding Modal */
+    .modal-overlay { display: none; position: fixed; inset: 0; background: rgba(15,23,42,0.68); backdrop-filter: blur(4px); z-index: 2000; align-items: center; justify-content: center; padding: 16px; }
+    .modal-card { background: var(--surface); color: var(--text); border: 1px solid var(--border); border-radius: 18px; max-width: 420px; width: 100%; padding: 26px; box-shadow: var(--shadow-md); }
 
     /* Footer */
     footer { background: var(--navy-deep); color: #CBD5E1; padding: 48px 0 24px; }
@@ -207,7 +211,10 @@
               <small style="display:block; color:var(--muted); font-size:0.78rem;">Verified School Knowledge • Voice &amp; Bilingual Ready</small>
             </div>
           </div>
-          <div style="display:flex; gap:8px;">
+          <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
+            <select id="voiceSelect" class="tool-btn" onchange="saveVoiceChoice()" aria-label="Select Assistant Voice" style="max-width:175px; cursor:pointer;">
+              <option value="">Auto (English / हिंदी)</option>
+            </select>
             <button class="tool-btn" id="autoSpeakBtn" onclick="toggleAutoSpeak()">🔊 Voice: ON</button>
             <button class="tool-btn" onclick="clearConversation()">🗑️ Clear</button>
           </div>
@@ -217,7 +224,7 @@
         <div class="chat-messages" id="chatMessages" aria-live="polite"></div>
 
         <div class="chat-input-bar">
-          <button class="mic-btn" id="micBtn" onclick="startVoiceInput()" title="Speak (English/Hindi)" aria-label="Voice Input">🎤</button>
+          <button class="mic-btn" id="micBtn" onclick="startVoiceInput()" title="Speak to type (edit before sending)" aria-label="Voice Input">🎤</button>
           <input type="text" id="chatInput" placeholder="Ask about admissions, ATL lab, math support, or timings..." onkeypress="if(event.key==='Enter') sendMessage()">
           <button class="btn btn-primary" id="sendBtn" onclick="sendMessage()">Send</button>
         </div>
@@ -225,7 +232,7 @@
     </div>
   </section>
 
-  <!-- 4. ABOUT BBPS / WHY CHOOSE BBPS? -->
+  <!-- 4. ABOUT BBPS -->
   <section id="about" class="section">
     <div class="container">
       <div class="section-head">
@@ -391,12 +398,37 @@
     </div>
   </footer>
 
+  <!-- NEW VISITOR CONTACT MODAL -->
+  <div id="visitorModal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="visModalTitle">
+    <div class="modal-card">
+      <h3 id="visModalTitle" style="margin-bottom:6px;">Welcome to BBPS AI Helpdesk</h3>
+      <p style="font-size:0.84rem; color:var(--muted); margin-bottom:16px;">Please share your contact details so our school desk can follow up on your queries.</p>
+      <form id="visitorForm" onsubmit="saveVisitorProfile(event)">
+        <div class="field">
+          <label for="visName">Your Name *</label>
+          <input type="text" id="visName" required placeholder="e.g. Rajesh Verma">
+        </div>
+        <div class="field">
+          <label for="visPhone">10-Digit Mobile Number *</label>
+          <input type="tel" id="visPhone" pattern="[6-9][0-9]{9}" required placeholder="98XXXXXXXX">
+        </div>
+        <div class="field">
+          <label for="visEmail">Gmail / Email Address *</label>
+          <input type="email" id="visEmail" required placeholder="name@gmail.com">
+        </div>
+        <div id="visErr" style="color:var(--danger); font-size:0.82rem; margin-bottom:10px; min-height:16px;"></div>
+        <button type="submit" class="btn btn-primary" style="width:100%; padding:12px;">Continue to AI Helpdesk</button>
+      </form>
+    </div>
+  </div>
+
   <script>
     const WORKER_ENDPOINT = "https://bbps-ai.nikhilpatel6105.workers.dev";
     let currentLang = "en";
     let autoSpeak = true;
     let chatHistory = [];
     let recognition = null;
+    let availableVoices = [];
 
     const I18N = {
       en: {
@@ -431,12 +463,141 @@
       }
     };
 
+    // --- 1. VISITOR CONTACT PROFILE ---
+    function getVisitorProfile() {
+      try { return JSON.parse(localStorage.getItem("bbps_visitor_profile")); }
+      catch { return null; }
+    }
+
+    function checkVisitorProfile() {
+      if (!getVisitorProfile()) {
+        document.getElementById("visitorModal").style.display = "flex";
+      }
+    }
+
+    function saveVisitorProfile(e) {
+      e.preventDefault();
+      const name = document.getElementById("visName").value.trim();
+      const phone = document.getElementById("visPhone").value.trim();
+      const email = document.getElementById("visEmail").value.trim();
+      const err = document.getElementById("visErr");
+      err.textContent = "";
+
+      if (!/^[6-9]\d{9}$/.test(phone)) {
+        err.textContent = "Please enter a valid 10-digit Indian mobile number.";
+        return;
+      }
+
+      localStorage.setItem("bbps_visitor_profile", JSON.stringify({ name, phone, email }));
+      document.getElementById("visitorModal").style.display = "none";
+      document.getElementById("chatInput").focus();
+    }
+
+    // --- 2. ASSISTANT VOICE SELECTOR ---
+    function populateVoices() {
+      if (!("speechSynthesis" in window)) return;
+      availableVoices = window.speechSynthesis.getVoices();
+      const select = document.getElementById("voiceSelect");
+      if (!select || !availableVoices.length) return;
+
+      const sorted = [...availableVoices].sort((a, b) => {
+        const aIn = /^(hi|en-IN)/i.test(a.lang) ? 0 : 1;
+        const bIn = /^(hi|en-IN)/i.test(b.lang) ? 0 : 1;
+        return aIn - bIn;
+      });
+
+      const savedURI = localStorage.getItem("bbps_voice_uri") || "";
+      select.innerHTML = `<option value="">Auto (English / हिंदी)</option>` + sorted.map((v) => {
+        const label = `${v.name.replace(/Microsoft |Google /g, "")} (${v.lang})`;
+        const sel = v.voiceURI === savedURI ? "selected" : "";
+        return `<option value="${v.voiceURI}" ${sel}>${label}</option>`;
+      }).join("");
+    }
+
+    function saveVoiceChoice() {
+      const uri = document.getElementById("voiceSelect").value;
+      localStorage.setItem("bbps_voice_uri", uri);
+    }
+
+    if ("speechSynthesis" in window) {
+      window.speechSynthesis.onvoiceschanged = populateVoices;
+    }
+
+    function toggleAutoSpeak() {
+      autoSpeak = !autoSpeak;
+      document.getElementById("autoSpeakBtn").innerText = autoSpeak ? "🔊 Voice: ON" : "🔇 Voice: OFF";
+      if (!autoSpeak && "speechSynthesis" in window) window.speechSynthesis.cancel();
+    }
+
+    function speakText(text) {
+      if (!("speechSynthesis" in window)) return;
+      window.speechSynthesis.cancel();
+      const clean = text.replace(/[*#_•]/g, "");
+      const utt = new SpeechSynthesisUtterance(clean);
+
+      const savedURI = localStorage.getItem("bbps_voice_uri");
+      const chosen = savedURI ? availableVoices.find((v) => v.voiceURI === savedURI) : null;
+
+      if (chosen) {
+        utt.voice = chosen;
+        utt.lang = chosen.lang;
+      } else {
+        utt.lang = (/[\u0900-\u097F]/.test(clean) || currentLang === "hi") ? "hi-IN" : "en-IN";
+      }
+      utt.rate = 1.0;
+      window.speechSynthesis.speak(utt);
+    }
+
+    // --- 3. MIC INPUT (No Auto-Send, Live Interim Transcript, Focus on End) ---
+    function startVoiceInput() {
+      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SR) return alert("Voice input requires Chrome or Edge.");
+
+      const mic = document.getElementById("micBtn");
+      const input = document.getElementById("chatInput");
+
+      if (recognition) {
+        recognition.stop();
+        return;
+      }
+
+      recognition = new SR();
+      recognition.lang = currentLang === "hi" ? "hi-IN" : "en-IN";
+      recognition.interimResults = true;
+      recognition.continuous = false;
+
+      const baseText = input.value.trim() ? input.value.trim() + " " : "";
+
+      recognition.onstart = () => mic.classList.add("listening");
+
+      recognition.onresult = (e) => {
+        let transcript = "";
+        for (let i = 0; i < e.results.length; i++) {
+          transcript += e.results[i][0].transcript;
+        }
+        input.value = baseText + transcript;
+      };
+
+      recognition.onerror = () => mic.classList.remove("listening");
+
+      recognition.onend = () => {
+        mic.classList.remove("listening");
+        recognition = null;
+        input.focus();
+      };
+
+      recognition.start();
+    }
+
+    // --- CORE UI & CHAT ---
     function init() {
       const t = localStorage.getItem("bbps_theme") || "light";
       document.documentElement.setAttribute("data-theme", t);
       document.getElementById("themeToggle").innerText = t === "dark" ? "☀️" : "🌙";
       renderPrompts();
       loadChat();
+      populateVoices();
+      checkVisitorProfile();
     }
 
     function toggleTheme() {
@@ -460,37 +621,6 @@
       document.getElementById("promptsStrip").innerHTML = I18N[currentLang].prompts
         .map((p) => `<button class="prompt-chip" onclick="sendPrompt('${p.replace(/'/g, "\\'")}')">${p}</button>`)
         .join("");
-    }
-
-    function toggleAutoSpeak() {
-      autoSpeak = !autoSpeak;
-      document.getElementById("autoSpeakBtn").innerText = autoSpeak ? "🔊 Voice: ON" : "🔇 Voice: OFF";
-      if (!autoSpeak && "speechSynthesis" in window) window.speechSynthesis.cancel();
-    }
-
-    function speakText(text) {
-      if (!("speechSynthesis" in window)) return;
-      window.speechSynthesis.cancel();
-      const clean = text.replace(/[*#_•]/g, "");
-      const utt = new SpeechSynthesisUtterance(clean);
-      utt.lang = (/[\u0900-\u097F]/.test(clean) || currentLang === "hi") ? "hi-IN" : "en-IN";
-      window.speechSynthesis.speak(utt);
-    }
-
-    function startVoiceInput() {
-      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-      if (!SR) return alert("Voice input requires Chrome or Edge.");
-      const mic = document.getElementById("micBtn");
-      if (recognition) return recognition.stop();
-      recognition = new SR();
-      recognition.lang = currentLang === "hi" ? "hi-IN" : "en-IN";
-      recognition.onstart = () => mic.classList.add("listening");
-      recognition.onresult = (e) => {
-        document.getElementById("chatInput").value = e.results[0][0].transcript;
-        sendMessage();
-      };
-      recognition.onend = () => { mic.classList.remove("listening"); recognition = null; };
-      recognition.start();
     }
 
     function formatMd(text) {
@@ -636,12 +766,20 @@
       appendUser(text);
       input.value = "";
 
+      const visitor = getVisitorProfile();
       const hit = LOCAL_INDEX[text.toLowerCase()];
       if (hit) {
         appendBot(hit.reply, `${hit.source} • Fast-Action`);
         chatHistory.push({ role: "user", content: text }, { role: "assistant", content: hit.reply, source: hit.source });
         localStorage.setItem("bbps_chat_history", JSON.stringify(chatHistory.slice(-20)));
         if (autoSpeak) speakText(hit.reply);
+
+        // Log Fast-Action hit with visitor details to Admin
+        fetch(`${WORKER_ENDPOINT}/api/log`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ question: text, category: hit.cat, enginePath: "Fast-Action Module", visitor })
+        }).catch(() => {});
         return;
       }
 
@@ -659,7 +797,10 @@
         const res = await fetch(`${WORKER_ENDPOINT}/api/chat`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ messages: [...chatHistory.slice(-6), { role: "user", content: text }] })
+          body: JSON.stringify({
+            messages: [...chatHistory.slice(-6), { role: "user", content: text }],
+            visitor
+          })
         });
         const data = await res.json();
         document.getElementById("typingDot")?.remove();
